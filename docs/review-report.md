@@ -1,0 +1,55 @@
+# گزارش بازبینی (2026-12-10)
+- 166 صفحه HTML · 3660 لینک/فایل داخلی بررسی شد · 140 راهنما (0 پیش‌نویس)
+- ❌ خطا: 0 · ⚠️ هشدار: 42
+
+## ⚠️ هشدارها
+- src/content/guides/business/BUS-011/index.md: اشاره به کد ناموجود در متن: BUS-013
+- src/content/guides/civil-registry/REG-003/index.md: اشاره به کد ناموجود در متن: REG-007
+- src/content/guides/civil-registry/REG-004/index.md: اشاره به کد ناموجود در متن: REG-007
+- src/content/guides/core/CORE-001/index.md: اشاره به کد ناموجود در متن: DIG-009
+- src/content/guides/core/CORE-004/index.md: متن خیلی کوتاه است
+- src/content/guides/core/CORE-012/index.md: متن خیلی کوتاه است
+- src/content/guides/core/CORE-013/index.md: متن خیلی کوتاه است
+- src/content/guides/core/CORE-014/index.md: متن خیلی کوتاه است
+- src/content/guides/core/CORE-015/index.md: متن خیلی کوتاه است
+- src/content/guides/core/CORE-019/index.md: اشاره به کد ناموجود در متن: CORE-016
+- src/content/guides/core/CORE-019/index.md: اشاره به کد ناموجود در متن: CORE-016
+- src/content/guides/core/CORE-022/index.md: اشاره به کد ناموجود در متن: CORE-025
+- src/content/guides/core/CORE-043/index.md: اشاره به کد ناموجود در متن: EDU-012
+- src/content/guides/core/CORE-043/index.md: اشاره به کد ناموجود در متن: EDU-012
+- src/content/guides/customs/CUS-010/index.md: اشاره به کد ناموجود در متن: CUS-001
+- src/content/guides/digital/DIG-006/index.md: اشاره به کد ناموجود در متن: DIG-007
+- src/content/guides/digital/DIG-006/index.md: اشاره به کد ناموجود در متن: DIG-007
+- src/content/guides/digital/DIG-006/index.md: اشاره به کد ناموجود در متن: DIG-007
+- src/content/guides/digital/DIG-008/index.md: اشاره به کد ناموجود در متن: DIG-009
+- src/content/guides/digital/DIG-008/index.md: اشاره به کد ناموجود در متن: CORE-016
+- src/content/guides/edu/EDU-002/index.md: اشاره به کد ناموجود در متن: EDU-013
+- src/content/guides/edu/EDU-002/index.md: اشاره به کد ناموجود در متن: EDU-014
+- src/content/guides/edu/EDU-003/index.md: اشاره به کد ناموجود در متن: EDU-013
+- src/content/guides/edu/EDU-003/index.md: اشاره به کد ناموجود در متن: EDU-014
+- src/content/guides/edu/EDU-020/index.md: اشاره به کد ناموجود در متن: EDU-019
+- src/content/guides/edu/EDU-020/index.md: اشاره به کد ناموجود در متن: EDU-019
+- src/content/guides/edu/EDU-020/index.md: اشاره به کد ناموجود در متن: EDU-007
+- src/content/guides/edu/EDU-020/index.md: اشاره به کد ناموجود در متن: EDU-008
+- src/content/guides/edu/EDU-020/index.md: اشاره به کد ناموجود در متن: EDU-019
+- src/content/guides/insurance/INS-001/index.md: اشاره به کد ناموجود در متن: HLT-003
+- src/content/guides/judiciary/JUD-005/index.md: اشاره به کد ناموجود در متن: JUD-009
+- src/content/guides/judiciary/JUD-006/index.md: اشاره به کد ناموجود در متن: JUD-009
+- src/content/guides/other/ETC-008/index.md: اشاره به کد ناموجود در متن: ETC-009
+- src/content/guides/police/POL-013/index.md: متن خیلی کوتاه است
+- src/content/guides/tax/TAX-002/index.md: اشاره به کد ناموجود در متن: BUS-009
+- src/content/guides/tax/TAX-005/index.md: اشاره به کد ناموجود در متن: TAX-009
+- src/content/guides/tax/TAX-005/index.md: اشاره به کد ناموجود در متن: TAX-010
+- src/content/guides/tax/TAX-015/index.md: اشاره به کد ناموجود در متن: DIG-007
+- src/content/guides/tax/TAX-020/index.md: اشاره به کد ناموجود در متن: TAX-022
+- src/content/guides/tax/TAX-020/index.md: اشاره به کد ناموجود در متن: TAX-022
+- src/content/guides/uni/UNI-009/index.md: اشاره به کد ناموجود در متن: UNI-012
+- src/content/guides/uni/UNI-009/index.md: اشاره به کد ناموجود در متن: UNI-013
+
+## 📋 کارهای باز (تصمیم‌ها و محتوا)
+- بدون تصویر شاخص: 139 از 140 راهنما
+- هشدار «نیاز به تایید ۱۴۰۵»: 4 راهنما → BUS-011, BUS-016, TAX-013, TAX-021
+- هشدار «نیاز به تایید دستی» (از MkDocs): 81 راهنما — فهرست کامل با: grep -rl "نیاز به تایید دستی" src/content
+- بدون مراحل شماره‌دار/step: 1 → BNK-001
+- پیش‌نویس‌ها: —
+- پیام‌رسان‌های غیرفعال (منتظر تایید شما): تلگرام، بله، روبیکا، ایتا، شاد، اینستاگرام

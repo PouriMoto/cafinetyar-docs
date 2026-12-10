@@ -1,0 +1,142 @@
+---
+// کارت اشتراک (استوری ۱۰۸۰×۱۹۲۰ و مربع ۱۰۸۰×۱۰۸۰) — کاملاً سمت مرورگر با canvas
+import fontUrl from '../assets/fonts/Estedad_wght_kshd_.woff2?url';
+import logo from '../assets/logo.webp';
+import girl from '../assets/characters/girl-sunday.webp';
+import boy from '../assets/characters/boy-saturday.webp';
+import site from '../data/site.json';
+interface Props { title: string; description?: string; pageUrl: string; category?: string; code?: string }
+const { title, description = '', pageUrl, category = '', code = '' } = Astro.props;
+const data = { title, description, pageUrl, category, code, font: fontUrl, logo: logo.src, girl: girl.src, boy: boy.src, phone: site.contact.phoneDisplay, handle: site.contact.handle, year: site.year, brand: site.name };
+---
+<button class="btn ghost share-open" type="button" data-share={JSON.stringify(data)}>🖼️ کارت اشتراک</button>
+<dialog class="share-dialog" aria-label="کارت اشتراک">
+  <div class="share-box">
+    <div class="share-tabs" role="tablist">
+      <button type="button" data-fmt="story" class="on">استوری</button>
+      <button type="button" data-fmt="square">مربع</button>
+    </div>
+    <canvas class="share-canvas" width="1080" height="1920"></canvas>
+    <div class="cta-row">
+      <button type="button" class="btn share-dl">دانلود تصویر</button>
+      <button type="button" class="btn gold share-native">اشتراک‌گذاری</button>
+      <button type="button" class="btn ghost share-close">بستن</button>
+    </div>
+  </div>
+</dialog>
+<style>
+  .share-dialog{border:0;padding:0;background:transparent;max-width:min(92vw,420px);width:100%}
+  .share-dialog::backdrop{background:rgba(5,10,25,.65)}
+  .share-box{background:var(--surface);color:var(--text);border-radius:24px;padding:14px;border:1px solid var(--border)}
+  .share-tabs{display:flex;gap:8px;margin-bottom:10px}
+  .share-tabs button{flex:1;font:inherit;padding:8px;border-radius:99px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer}
+  .share-tabs button.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+  .share-canvas{width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:14px;background:#0a3fc4;display:block;margin:0 auto}
+</style>
+<script>
+  const FONT = 'ShareEstedad';
+  const loadImg = (src: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+
+  function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number) {
+    const words = text.split(/\s+/); const lines: string[] = []; let cur = '';
+    for (const w of words) {
+      const t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…'; }
+    return lines;
+  }
+  const rr = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+
+  async function draw(canvas: HTMLCanvasElement, d: any, fmt: 'story' | 'square') {
+    const W = 1080, H = fmt === 'story' ? 1920 : 1080;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d')!;
+    const font = new FontFace(FONT, `url(${d.font})`, { weight: '100 900' });
+    await font.load(); document.fonts.add(font);
+    const [logo, char] = await Promise.all([loadImg(d.logo), loadImg(fmt === 'story' ? d.girl : d.boy)]);
+    ctx.direction = 'rtl'; ctx.textAlign = 'right';
+
+    // پس‌زمینه
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0a3fc4'); g.addColorStop(1, '#06206b');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(245,179,1,.18)'; ctx.beginPath(); ctx.arc(W - 80, 140, 260, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); ctx.arc(120, H - 200, 320, 0, 7); ctx.fill();
+
+    const pad = 80, top = fmt === 'story' ? 150 : 70;
+    // لوگو + نام
+    const lh = fmt === 'story' ? 110 : 90, lw = logo.width * (lh / logo.height);
+    rr(ctx, W - pad - lw - 16, top - 10, lw + 32, lh + 20, 24); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.drawImage(logo, W - pad - lw - 0, top, lw, lh);
+    ctx.fillStyle = '#fff'; ctx.font = `800 52px ${FONT}`;
+    ctx.fillText(d.brand, W - pad - lw - 40, top + lh / 2 + 18);
+
+    // کارت سفید
+    const cardY = top + lh + (fmt === 'story' ? 90 : 50);
+    const cardH = fmt === 'story' ? 640 : H - cardY - 190;
+    rr(ctx, pad, cardY, W - pad * 2, cardH, 48); ctx.fillStyle = '#fff'; ctx.fill();
+    // برچسب
+    ctx.font = `700 34px ${FONT}`;
+    const tag = `راهنمای گام‌به‌گام ${d.year}` + (d.category ? ` · ${d.category}` : '');
+    const tw = ctx.measureText(tag).width + 48;
+    rr(ctx, W - pad - 40 - tw, cardY + 40, tw, 62, 31); ctx.fillStyle = '#fff4d1'; ctx.fill();
+    ctx.fillStyle = '#8a5a00'; ctx.fillText(tag, W - pad - 40 - 24, cardY + 82);
+    // عنوان
+    const tSize = fmt === 'story' ? 84 : 72;
+    ctx.fillStyle = '#0e1a3b'; ctx.font = `800 ${tSize}px ${FONT}`;
+    const tl = wrap(ctx, d.title, W - pad * 2 - 80, 3);
+    let y = cardY + 190;
+    for (const l of tl) { ctx.fillText(l, W - pad - 40, y); y += tSize * 1.4; }
+    // توضیح
+    ctx.fillStyle = '#5a6684'; ctx.font = `500 ${fmt === 'story' ? 42 : 36}px ${FONT}`;
+    const dl = wrap(ctx, d.description, W - pad * 2 - 80, fmt === 'story' ? 6 : 3);
+    y += 10;
+    for (const l of dl) { ctx.fillText(l, W - pad - 40, y); y += (fmt === 'story' ? 42 : 36) * 1.7; }
+
+    // شخصیت (فقط استوری، پایین)
+    if (fmt === 'story') {
+      const ch = 640, cw = char.width * (ch / char.height), cx = pad, cy = cardY + cardH + 50;
+      ctx.save(); rr(ctx, cx, cy, cw, ch, 40); ctx.clip(); ctx.drawImage(char, cx, cy, cw, ch); ctx.restore();
+      ctx.lineWidth = 8; ctx.strokeStyle = '#f5b301'; rr(ctx, cx, cy, cw, ch, 40); ctx.stroke();
+    }
+    // پایین: دکمه تماس
+    const by = H - (fmt === 'story' ? 330 : 170);
+    rr(ctx, fmt === 'story' ? W - pad - 560 : pad, by, fmt === 'story' ? 560 : W - pad * 2, 120, 60); ctx.fillStyle = '#f5b301'; ctx.fill();
+    ctx.fillStyle = '#1b1500'; ctx.textAlign = 'center'; ctx.font = `800 46px ${FONT}`;
+    ctx.fillText(`تماس: ${d.phone}`, fmt === 'story' ? W - pad - 280 : W / 2, by + 78);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `500 28px ${FONT}`;
+    const host = new URL(d.pageUrl).host + (fmt === 'story' ? '' : '');
+    ctx.direction = 'ltr';
+    ctx.fillText(host, W / 2, H - (fmt === 'story' ? 70 : 38));
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'right';
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.share-open').forEach((btn) => {
+    const dlg = btn.nextElementSibling as HTMLDialogElement;
+    const canvas = dlg.querySelector('canvas')!;
+    const d = JSON.parse(btn.dataset.share!);
+    let fmt: 'story' | 'square' = 'story';
+    const render = () => draw(canvas, d, fmt).catch((e) => console.error('share-card', e));
+    btn.addEventListener('click', () => { dlg.showModal(); render(); });
+    dlg.querySelector('.share-close')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.querySelectorAll<HTMLButtonElement>('.share-tabs button').forEach((b) => b.addEventListener('click', () => {
+      dlg.querySelectorAll('.share-tabs button').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      fmt = b.dataset.fmt as any; render();
+    }));
+    const blob = () => new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), 'image/png'));
+    dlg.querySelector('.share-dl')!.addEventListener('click', async () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await blob()); a.download = `cafinetyar-${d.code || 'guide'}-${fmt}.png`; a.click();
+    });
+    dlg.querySelector('.share-native')!.addEventListener('click', async () => {
+      const file = new File([await blob()], `cafinetyar-${fmt}.png`, { type: 'image/png' });
+      const nav: any = navigator;
+      if (nav.canShare?.({ files: [file] })) nav.share({ files: [file], title: d.title, url: d.pageUrl }).catch(() => {});
+      else if (nav.share) nav.share({ title: d.title, url: d.pageUrl }).catch(() => {});
+      else { (dlg.querySelector('.share-dl') as HTMLButtonElement).click(); }
+    });
+  });
+</script>

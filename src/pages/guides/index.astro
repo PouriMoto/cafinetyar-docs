@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import cats from '../../data/categories.json';
+import SearchBox from '../../components/SearchBox.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import Icon from '../../components/Icon.astro';
+import { url, toFa, guideIcon } from '../../utils';
+const all = (await getCollection('guides', (g) => !g.data.draft)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+const groups = cats.map((c) => ({ ...c, items: all.filter((g) => g.data.category === c.slug) })).filter((c) => c.items.length);
+---
+<Base title="همه خدمات" description="فهرست کامل راهنمای گام‌به‌گام خدمات کافی نت یار به تفکیک دسته‌بندی.">
+  <div class="wrap page">
+    <h1>همه خدمات</h1>
+    <SearchBox id="list-q" />
+    {groups.map((c) => (
+      <section class={`block tone tone-${c.tone}`}>
+        <div class="sec-head"><h2 class="h-ic"><span class="ic"><Icon name={c.ti} /></span>{c.title}</h2><small>{toFa(c.items.length)} راهنما</small></div>
+        <ul class="list">{c.items.map((g) => <li><ServiceCard href={url(`/guides/${g.id}/`)} title={g.data.title} code={g.data.code} icon={guideIcon(g.data.title, c.ti)} tone={c.tone} /></li>)}</ul>
+      </section>
+    ))}
+  </div>
+</Base>

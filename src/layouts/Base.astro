@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.webp';
+import site from '../data/site.json';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import BottomNav from '../components/BottomNav.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../utils';
+
+interface Props { title?: string; description?: string; image?: string; type?: 'website' | 'article'; noindex?: boolean; jsonLd?: object[]; }
+const { title, description = site.description, image, type = 'website', noindex = false, jsonLd = [] } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
+const _path = Astro.url.pathname.replace(url('/'), '/');
+const isActive = (h: string) => (h === '/' ? _path === '/' : _path.startsWith(h));
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = image ? new URL(image, Astro.site).href : new URL(url('/og.png'), Astro.site).href;
+const org = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: site.name, url: new URL(url('/'), Astro.site).href,
+  telephone: '+98' + site.contact.phone.slice(1), description: site.description };
+---
+<!doctype html>
+<html lang={site.lang} dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta name="theme-color" content="#0a3fc4" />
+  <link rel="icon" type="image/png" href={url('/favicon.png')} />
+  <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+  <link rel="manifest" href={url('/manifest.webmanifest')} />
+  <link rel="sitemap" href={url('/sitemap-index.xml')} />
+  <meta property="og:type" content={type} />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  {ogImage && <meta property="og:image" content={ogImage} />}
+  <meta property="og:image:alt" content={fullTitle} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+  <link rel="alternate" type="text/plain" href={url('/llms.txt')} title="llms.txt" />
+  <script is:inline>
+    try { var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <script type="application/ld+json" set:html={JSON.stringify(org)} />
+  {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href={url('/')}><Image src={logo} alt={site.name} width={88} height={80} /><span>{site.name}</span></a>
+      <nav class="top-nav" aria-label="منوی اصلی">{site.nav.map((i) => <a href={url(i.href)} class={isActive(i.href) ? 'active' : ''}><Icon name={i.icon} />{i.label}</a>)}</nav>
+      <div class="hdr-actions"><a class="btn hdr-call" href={`tel:+98${site.contact.phone.slice(1)}`}><Icon name="phone" />{site.contact.phoneDisplay}</a><ThemeToggle /></div>
+    </div>
+  </header>
+  <main><slot /></main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><b>{site.name}</b> — {site.tagline}. تماس: <a href={`tel:+98${site.contact.phone.slice(1)}`}>{site.contact.phoneDisplay}</a> · @{site.contact.handle}</p>
+      <p>محتوای راهنماها بر اساس اطلاعات سال {site.year} است؛ قبل از اقدام، سامانه رسمی را هم بررسی کنید.</p>
+    </div>
+  </footer>
+  <BottomNav />
+  <script is:inline>
+    // رفتار اپ ثابت: بدون زوم با دو انگشت، دابل‌تپ یا Ctrl+چرخ ماوس
+    ['gesturestart','gesturechange','gestureend'].forEach(function (e) { document.addEventListener(e, function (x) { x.preventDefault(); }); });
+    document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  </script>
+</body>
+</html>

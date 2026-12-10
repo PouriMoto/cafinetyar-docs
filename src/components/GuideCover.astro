@@ -1,0 +1,16 @@
+---
+// تصویر شاخص مقاله. اگر cover در فرانت‌متر باشد همان (ریسپانسیو با srcset)، وگرنه کاور رنگی خودکار هم‌رنگ دسته.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+interface Props { cover?: any; alt: string; title: string; catTitle?: string; code: string; icon: string; tone: string; }
+const { cover, alt, title, catTitle, code, icon, tone } = Astro.props;
+---
+{cover ? (
+  <div class="gcover"><Image src={cover} alt={alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 900px) 820px, calc(100vw - 32px)" loading="eager" /></div>
+) : (
+  <div class={`gcover gcover-art tone tone-${tone}`} role="img" aria-label={title}>
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <span class="big"><Icon name={icon} stroke={1.5} /></span>
+    <span class="gc-text"><small>{catTitle}</small><bdi class="code">{code}</bdi></span>
+  </div>
+)}

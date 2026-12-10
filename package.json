@@ -1,0 +1,31 @@
+{
+  "name": "cafinetyar",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "scrape": "node scraper/scrape.mjs",
+    "draft": "node scraper/to-draft.mjs",
+    "rewrite": "node scraper/rewrite.mjs",
+    "content": "node scripts/content-tool.mjs",
+    "validate": "node scripts/content-tool.mjs validate",
+    "seo": "node scripts/seo-check.mjs",
+    "review": "node scripts/review.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "domain": "node scripts/set-domain.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "astro": "^5.1.0",
+    "remark-breaks": "^4.0.0",
+    "remark-directive": "^4.0.0",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@iconify-json/tabler": "^1.2.50",
+    "cheerio": "^1.0.0"
+  }
+}

@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SearchBox from '../components/SearchBox.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CatCard from '../components/CatCard.astro';
+import cats from '../data/categories.json';
+import site from '../data/site.json';
+import { url, enabledMessengers, catBySlug, guideIcon } from '../utils';
+
+const all = (await getCollection('guides', (g) => !g.data.draft)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+const popular = all.filter((g) => g.data.priority === 'A').slice(0, 8);
+const catTitle = Object.fromEntries(cats.map((c) => [c.slug, c.title]));
+const tel = `tel:+98${site.contact.phone.slice(1)}`;
+const others = enabledMessengers.filter((m) => m.id !== 'call');
+---
+<Base title="جستجو در خدمات" description="در راهنماهای گام‌به‌گام کافی نت یار جستجو کنید؛ نام خدمت، سامانه یا کد راهنما را بنویسید." noindex>
+  <div class="wrap section" id="search-app" data-index={url('/search-index.json')}>
+    <h1>جستجو در خدمات</h1>
+    <SearchBox autofocus suggest={false} />
+
+    <div id="filters" class="chips" hidden></div>
+    <p id="status" class="muted-line" aria-live="polite"></p>
+    <ul id="results" class="results"></ul>
+
+    <section id="empty" hidden>
+      <div class="card">
+        <h2>چیزی پیدا نشد</h2>
+        <p>کلمه کوتاه‌تر یا ساده‌تری امتحان کنید؛ مثلا «مالیات» به‌جای «اظهارنامه مالیات بر درآمد». اگر هنوز پیدا نکردید، به ما بگویید تا کمک کنیم.</p>
+        <div class="cta-row">
+          <a class="btn" href={tel}>📞 تماس: {site.contact.phoneDisplay}</a>
+          {others.map((m) => <a class="btn ghost" href={m.url} target="_blank" rel="noopener">{m.label}</a>)}
+        </div>
+      </div>
+    </section>
+
+    <section id="idle">
+      <h2 style="margin-top:28px">خدمات پرکاربرد</h2>
+      <ul class="list">
+        {popular.map((g) => { const c = catBySlug[g.data.category]; return (
+          <li><ServiceCard href={url(`/guides/${g.id}/`)} title={g.data.title} code={g.data.code} meta={c?.title} icon={guideIcon(g.data.title, c?.ti ?? 'file-text')} tone={c?.tone ?? 'blue'} /></li>
+        ); })}
+      </ul>
+      <h2 style="margin-top:28px">یا از دسته‌بندی شروع کنید</h2>
+      <div class="grid">
+        {cats.map((c) => <CatCard href={url(`/categories/${c.slug}/`)} title={c.title} icon={c.ti} tone={c.tone} />)}
+      </div>
+    </section>
+
+    <noscript><p class="card">برای جستجوی زنده، جاوااسکریپت لازم است. می‌توانید از <a href={url('/guides/')}>فهرست همه خدمات</a> استفاده کنید.</p></noscript>
+  </div>
+
+  <script>
+    import { fold, highlight, snippet, esc, toFaDigits, variants } from '../lib-fold';
+    import { prepare, search, svg } from '../lib-search';
+    import type { Item, Index } from '../lib-search';
+
+    const app = document.getElementById('search-app')!;
+    const input = document.getElementById('q') as HTMLInputElement;
+    const form = app.querySelector('form')!;
+    const filtersEl = document.getElementById('filters')!;
+    const statusEl = document.getElementById('status')!;
+    const resultsEl = document.getElementById('results')!;
+    const emptyEl = document.getElementById('empty')!;
+    const idleEl = document.getElementById('idle')!;
+
+    let items: Item[] = [];
+    let icons: Record<string, string> = {};
+    let cat = '';
+    let ready = false;
+
+    function render() {
+      const q = input.value.trim();
+      const { hits, loose, toks } = search(items, q);
+      const hl = toks.flatMap(variants);
+
+      history.replaceState(null, '', location.pathname + (q ? `?q=${encodeURIComponent(q)}${cat ? `&c=${cat}` : ''}` : ''));
+      idleEl.hidden = !!toks.length;
+      emptyEl.hidden = !(toks.length && !hits.length);
+      filtersEl.hidden = !(toks.length && hits.length);
+
+      if (!toks.length) {
+        statusEl.textContent = ready ? '' : 'در حال بارگذاری فهرست…';
+        resultsEl.innerHTML = '';
+        return;
+      }
+      // شمارش به تفکیک دسته
+      const counts = new Map<string, { k: string; n: number }>();
+      for (const h of hits) {
+        const c = counts.get(h.it.s) ?? { k: h.it.k, n: 0 };
+        c.n++;
+        counts.set(h.it.s, c);
+      }
+      if (cat && !counts.has(cat)) cat = '';
+      const shown = (cat ? hits.filter((h) => h.it.s === cat) : hits).slice(0, 40);
+
+      filtersEl.innerHTML =
+        `<button type="button" class="chip-btn${cat ? '' : ' on'}" data-cat="">همه (${toFaDigits(hits.length)})</button>` +
+        [...counts].map(([s, c]) => `<button type="button" class="chip-btn${cat === s ? ' on' : ''}" data-cat="${esc(s)}">${esc(c.k)} (${toFaDigits(c.n)})</button>`).join('');
+
+      statusEl.textContent = hits.length
+        ? loose
+          ? `نتیجه دقیقی برای همه کلمه‌ها نبود؛ ${toFaDigits(hits.length)} نتیجه نزدیک:`
+          : `${toFaDigits(hits.length)} نتیجه برای «${q}»`
+        : '';
+
+      resultsEl.innerHTML = shown
+        .map(({ it }) => {
+          const snip = snippet(it.x, hl) || it.d;
+          return `<li><a class="svc result tone tone-${it.n}" href="${esc(it.u)}"><span class="ic">${svg(icons, it.i)}</span><span class="svc-body"><b>${highlight(it.t, hl)}</b><small>${esc(it.k)} · <bdi class="code">${esc(it.c)}</bdi></small><span class="r-snip">${highlight(snip, hl)}</span></span>${svg(icons, 'chevron-left', 'go')}</a></li>`;
+        })
+        .join('');
+    }
+
+    filtersEl.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-cat]') as HTMLElement | null;
+      if (!b) return;
+      cat = b.dataset.cat ?? '';
+      render();
+    });
+    input.addEventListener('input', () => { cat = ''; render(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); input.blur(); render(); });
+    document.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if (e.key === '/' && !/INPUT|TEXTAREA/.test(t.tagName)) { e.preventDefault(); input.focus(); input.select(); }
+    });
+
+    // شروع: خواندن ?q= و بارگذاری فهرست
+    const params = new URLSearchParams(location.search);
+    input.value = params.get('q') ?? '';
+    cat = params.get('c') ?? '';
+    render();
+    fetch(app.dataset.index!)
+      .then((r) => r.json())
+      .then((ix: Index) => {
+        icons = ix.icons;
+        items = prepare(ix.docs);
+        ready = true;
+        render();
+      })
+      .catch(() => { statusEl.textContent = 'بارگذاری فهرست جستجو ناموفق بود؛ اینترنت را بررسی و صفحه را دوباره باز کنید.'; });
+  </script>
+</Base>

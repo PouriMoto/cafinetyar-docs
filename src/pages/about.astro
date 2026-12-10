@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+---
+<Base title="درباره ما" description="معرفی کافی نت یار و راه‌های ارتباط با ما.">
+  <div class="wrap section prose"><h1>درباره کافی نت یار</h1>
+    <p>{site.description}</p>
+    <p>تماس: <a href={`tel:+98${site.contact.phone.slice(1)}`}>{site.contact.phoneDisplay}</a> · شناسه: @{site.contact.handle}</p></div>
+</Base>

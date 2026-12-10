@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+interface Props { href: string; title: string; code?: string; meta?: string; icon: string; tone: string; }
+const { href, title, code, meta, icon, tone } = Astro.props;
+---
+<a class={`svc tone tone-${tone}`} href={href}>
+  <span class="ic"><Icon name={icon} /></span>
+  <span class="svc-body"><b>{title}</b>{(meta || code) && <small>{meta}{meta && code ? ' · ' : ''}{code && <bdi class="code">{code}</bdi>}</small>}</span>
+  <Icon name="chevron-left" class="go" />
+</a>

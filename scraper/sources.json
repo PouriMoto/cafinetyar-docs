@@ -1,0 +1,26 @@
+{
+  "_help": "تنظیمات اسکرپر. برای افزودن سایت جدید یک بلوک زیر sources اضافه کنید. regexها به‌صورت رشته نوشته می‌شوند.",
+  "defaults": {
+    "delayMs": 1500,
+    "timeoutMs": 20000,
+    "userAgent": "CafinetyarResearchBot/0.1 (+https://github.com/pourimoto/cafinetyar-docs)",
+    "respectRobots": true,
+    "maxDiscover": 500
+  },
+  "sources": {
+    "cafeneti": {
+      "baseUrl": "https://cafeneti.com",
+      "sitemaps": ["/sitemap_index.xml", "/sitemap.xml", "/wp-sitemap.xml"],
+      "include": [],
+      "exclude": ["/tag/", "/category/", "/author/", "/page/", "/feed", "/wp-", "\\?", "\\.(jpg|jpeg|png|webp|gif|pdf|zip)$"],
+      "content": ["article .entry-content", ".entry-content", ".post-content", "article", "main"]
+    },
+    "samanehha": {
+      "baseUrl": "https://www.samanehha.com",
+      "sitemaps": ["/sitemap_index.xml", "/sitemap.xml", "/wp-sitemap.xml"],
+      "include": [],
+      "exclude": ["/tag/", "/category/", "/author/", "/page/", "/feed", "/wp-", "\\?", "\\.(jpg|jpeg|png|webp|gif|pdf|zip)$"],
+      "content": ["article .entry-content", ".entry-content", ".post-content", "article", "main"]
+    }
+  }
+}

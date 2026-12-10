@@ -1,0 +1,34 @@
+{
+  "name": "کافی نت یار",
+  "tagline": "راهنمای گام‌به‌گام خدمات دولتی، بانکی و آموزشی",
+  "description": "کافی نت یار: راهنمای تصویری و گام‌به‌گام انجام خدمات آنلاین مثل ثبت‌نام، مالیات، بیمه، قضایی، خودرو و پرینت، کپی و اسکن.",
+  "lang": "fa",
+  "year": "۱۴۰۵",
+  "domain": {
+    "_help": "customDomain را خالی بگذارید تا روی آدرس گیت‌هاب منتشر شود. بعداً cafinetyar.ir را اینجا بنویسید.",
+    "githubUser": "pourimoto",
+    "repo": "cafinetyar-docs",
+    "customDomain": ""
+  },
+  "contact": {
+    "phone": "09172079245",
+    "phoneDisplay": "۰۹۱۷۲۰۷۹۲۴۵",
+    "handle": "cafinetyar_admin",
+    "messengers": [
+      { "id": "call", "label": "تماس مستقیم", "url": "tel:+989172079245", "enabled": true },
+      { "id": "telegram", "label": "تلگرام", "url": "https://t.me/cafinetyar_admin", "enabled": false },
+      { "id": "bale", "label": "بله", "url": "https://ble.ir/cafinetyar_admin", "enabled": false },
+      { "id": "rubika", "label": "روبیکا", "url": "https://rubika.ir/cafinetyar_admin", "enabled": false },
+      { "id": "eitaa", "label": "ایتا", "url": "https://eitaa.com/cafinetyar_admin", "enabled": false },
+      { "id": "shad", "label": "شاد", "url": "", "enabled": false },
+      { "id": "whatsapp", "label": "واتساپ", "url": "https://wa.me/989172079245", "enabled": true },
+      { "id": "instagram", "label": "اینستاگرام", "url": "https://instagram.com/cafinetyar_admin", "enabled": false }
+    ]
+  },
+  "nav": [
+    { "label": "خانه", "href": "/", "icon": "home" },
+    { "label": "خدمات", "href": "/guides/", "icon": "services" },
+    { "label": "دسته‌بندی", "href": "/categories/", "icon": "grid" },
+    { "label": "جستجو", "href": "/search/", "icon": "search" }
+  ]
+}

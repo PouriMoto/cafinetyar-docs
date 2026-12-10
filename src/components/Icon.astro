@@ -1,0 +1,9 @@
+---
+// آیکون‌های Tabler (فقط آیکون‌های استفاده‌شده داخل صفحه می‌آیند). نام‌های قدیمی هم کار می‌کنند.
+import tabler from '@iconify-json/tabler/icons.json';
+const ALIAS: Record<string, string> = { home: 'home-2', services: 'list-details', grid: 'layout-grid', more: 'dots', chat: 'message-circle', info: 'info-circle' };
+const { name, class: cls = '', stroke = 1.8 } = Astro.props;
+const icons = tabler.icons as Record<string, { body: string }>;
+const body = icons[ALIAS[name] ?? name]?.body ?? '';
+---
+<svg class={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={body} />

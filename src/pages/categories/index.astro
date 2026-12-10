@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import cats from '../../data/categories.json';
+import CatCard from '../../components/CatCard.astro';
+import { url } from '../../utils';
+const all = await getCollection('guides', (g) => !g.data.draft);
+---
+<Base title="دسته‌بندی خدمات" description="دسته‌بندی کامل خدمات کافی نت یار: مالیات، بیمه، بانکی، قضایی، خودرو و بیشتر.">
+  <div class="wrap page">
+    <h1>دسته‌بندی خدمات</h1>
+    <div class="grid">{cats.map((c) => <CatCard href={url(`/categories/${c.slug}/`)} title={c.title} count={all.filter((g) => g.data.category === c.slug).length} icon={c.ti} tone={c.tone} />)}</div>
+  </div>
+</Base>

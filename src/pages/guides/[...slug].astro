@@ -1,0 +1,62 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import cats from '../../data/categories.json';
+import { stepsOf, howToLd } from '../../lib-seo';
+import ShareCard from '../../components/ShareCard.astro';
+import GuideCover from '../../components/GuideCover.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import { url, guideIcon } from '../../utils';
+export async function getStaticPaths() {
+  const all = await getCollection('guides', (g) => !g.data.draft);
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const allGuides = await getCollection('guides', (g) => !g.data.draft);
+const related = d.related.map((c) => allGuides.find((g) => g.data.code === c)).filter(Boolean);
+const cat = cats.find((c) => c.slug === d.category);
+const gIcon = guideIcon(d.title, cat?.ti ?? 'file-text');
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description ?? d.title, inLanguage: 'fa', dateModified: d.updated },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'خانه', item: new URL(url('/'), Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: cat?.title ?? d.category, item: new URL(url(`/categories/${d.category}/`), Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: d.title } ] },
+];
+const pageUrl = new URL(url(`/guides/${entry.id}/`), Astro.site).href;
+const howTo = howToLd(d.title, d.description ?? d.title, stepsOf(entry.body), pageUrl);
+if (howTo) jsonLd.push(howTo);
+---
+<Base title={d.title} description={d.description ?? `راهنمای گام‌به‌گام ${d.title} با مدارک لازم، مراحل و نکات مهم.`} type="article" image={d.cover?.src} jsonLd={jsonLd}>
+  <article class="wrap guide">
+    <nav class="crumbs"><a href={url('/')}>خانه</a>›<a href={url(`/categories/${d.category}/`)}>{cat?.title ?? d.category}</a>›<span>{d.title}</span></nav>
+    <h1>{d.title}</h1>
+    <div class="meta">
+      <span class="chip">کد: {d.code}</span>
+      {d.portal && <span class="chip">سامانه: {d.portal}</span>}
+      {d.difficulty && <span class="chip">سختی: {d.difficulty}</span>}
+      {d.updated && <span class="chip">به‌روزرسانی: {d.updated}</span>}
+    </div>
+    <div class="cta-row" style="margin:0 0 14px"><ShareCard title={d.title} description={(d.description ?? '').slice(0, 150)} pageUrl={new URL(url(`/guides/${entry.id}/`), Astro.site).href} category={cat?.title} code={d.code} /></div>
+    <GuideCover cover={d.cover} alt={d.coverAlt ?? d.title} title={d.title} catTitle={cat?.title} code={d.code} icon={gIcon} tone={cat?.tone ?? 'blue'} />
+    <div class="prose"><Content /></div>
+    {related.length > 0 && (
+      <section class="related"><h2>خدمات مرتبط</h2>
+        <ul class="list">{related.map((g) => <li><ServiceCard href={url(`/guides/${g!.id}/`)} title={g!.data.title} code={g!.data.code} icon={guideIcon(g!.data.title, cat?.ti ?? 'file-text')} tone={cat?.tone ?? 'blue'} /></li>)}</ul>
+      </section>
+    )}
+  </article>
+  <script>
+    // نمودارهای Mermaid فقط وقتی لازم باشد بارگذاری می‌شوند
+    if (document.querySelector('pre.mermaid')) {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      // @ts-ignore
+      import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs').then((m) => {
+        m.default.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+        m.default.run({ querySelector: 'pre.mermaid' });
+      });
+    }
+  </script>
+</Base>

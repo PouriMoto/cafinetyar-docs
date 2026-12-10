@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+import { url, enabledMessengers } from '../utils';
+const path = Astro.url.pathname.replace(url('/'), '/');
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const call = site.contact.messengers.find((m) => m.id === 'call');
+---
+<div class="sheet-backdrop" data-sheet-close></div>
+<section class="sheet" id="more-sheet" aria-label="سایر">
+  <h3>ارتباط با ما</h3>
+  <div class="sheet-grid">
+    {call && <a href={call.url}><Icon name="phone" class="" /> تماس مستقیم<small>{site.contact.phoneDisplay}</small></a>}
+    {enabledMessengers.filter((m) => m.id !== 'call').map((m) => (
+      <a href={m.url} target="_blank" rel="noopener"><Icon name="chat" /> {m.label}<small>@{site.contact.handle}</small></a>
+    ))}
+    <a href={url('/about/')}><Icon name="info" /> درباره ما<small>معرفی کافی نت یار</small></a>
+  </div>
+</section>
+<nav class="bottom-nav" aria-label="ناوبری اصلی">
+  {site.nav.map((i) => (
+    <a href={url(i.href)} class={isActive(i.href) ? 'active' : ''}><Icon name={i.icon} />{i.label}</a>
+  ))}
+  <button type="button" data-sheet-open aria-expanded="false" aria-controls="more-sheet"><Icon name="more" />سایر</button>
+</nav>
+<script>
+  const b = document.body;
+  const set = (o: boolean) => { b.classList.toggle('sheet-open', o); document.querySelector('[data-sheet-open]')?.setAttribute('aria-expanded', String(o)); };
+  document.querySelector('[data-sheet-open]')?.addEventListener('click', () => set(!b.classList.contains('sheet-open')));
+  document.querySelector('[data-sheet-close]')?.addEventListener('click', () => set(false));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+</script>

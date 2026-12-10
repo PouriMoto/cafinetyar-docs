@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import cats from '../../data/categories.json';
+import ServiceCard from '../../components/ServiceCard.astro';
+import Icon from '../../components/Icon.astro';
+import { url, toFa, guideIcon } from '../../utils';
+export function getStaticPaths() { return cats.map((c) => ({ params: { slug: c.slug }, props: { cat: c } })); }
+const { cat } = Astro.props;
+const items = (await getCollection('guides', (g) => !g.data.draft && g.data.category === cat.slug)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+const listLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: cat.title, description: cat.description, inLanguage: 'fa',
+  mainEntity: { '@type': 'ItemList', itemListElement: items.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.data.title, url: new URL(url(`/guides/${g.id}/`), Astro.site).href })) } };
+---
+<Base jsonLd={[listLd]} title={cat.title} description={`${cat.description}. راهنمای گام‌به‌گام خدمات ${cat.title} در کافی نت یار.`}>
+  <div class={`wrap page tone tone-${cat.tone}`}>
+    <nav class="crumbs"><a href={url('/')}>خانه</a>›<a href={url('/categories/')}>دسته‌بندی</a>›<span>{cat.title}</span></nav>
+    <header class="cat-head"><span class="ic"><Icon name={cat.ti} /></span><div><h1>{cat.title}</h1><p>{cat.description} · {toFa(items.length)} راهنما</p></div></header>
+    {items.length ? <ul class="list">{items.map((g) => <li><ServiceCard href={url(`/guides/${g.id}/`)} title={g.data.title} code={g.data.code} icon={guideIcon(g.data.title, cat.ti)} tone={cat.tone} /></li>)}</ul> : <p class="card">به‌زودی راهنماهای این دسته اضافه می‌شود.</p>}
+  </div>
+</Base>

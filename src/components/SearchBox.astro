@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../utils';
+interface Props { value?: string; autofocus?: boolean; id?: string; placeholder?: string; suggest?: boolean; }
+const { value = '', autofocus = false, id = 'q', placeholder = 'چه کاری دارید؟ مثلا مالیات، چک، بیمه', suggest = true } = Astro.props;
+---
+<form class="searchbox" role="search" action={url('/search/')} method="get" data-suggest={suggest ? url('/search-index.json') : undefined}>
+  <label class="sr-only" for={id}>جستجو در خدمات</label>
+  <Icon name="search" />
+  <input id={id} name="q" type="search" value={value} placeholder={placeholder} autocomplete="off" enterkeyhint="search" autofocus={autofocus}
+    role={suggest ? 'combobox' : undefined} aria-expanded={suggest ? 'false' : undefined} aria-controls={suggest ? `${id}-list` : undefined} aria-autocomplete={suggest ? 'list' : undefined} />
+  <button class="btn" type="submit">جستجو</button>
+  {suggest && <ul class="suggest" id={`${id}-list`} role="listbox" hidden></ul>}
+</form>
+<script>
+  import { prepare, search, svg } from '../lib-search';
+  import type { Item, Index } from '../lib-search';
+  import { highlight, variants, esc } from '../lib-fold';
+
+  document.querySelectorAll<HTMLFormElement>('form.searchbox[data-suggest]').forEach((form) => {
+    const input = form.querySelector('input')!;
+    const list = form.querySelector<HTMLUListElement>('.suggest')!;
+    let items: Item[] = [];
+    let icons: Record<string, string> = {};
+    let loading: Promise<void> | null = null;
+    const load = () => (loading ??= fetch(form.dataset.suggest!).then((r) => r.json()).then((ix: Index) => { icons = ix.icons; items = prepare(ix.docs); }).catch(() => { loading = null; }));
+    const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+    const render = () => {
+      const q = input.value.trim();
+      const { hits, toks } = search(items, q);
+      if (!q || !toks.length) return close();
+      const hl = toks.flatMap(variants);
+      const rows = hits.slice(0, 6).map(({ it }) =>
+        `<li role="option"><a class="sg tone tone-${it.n}" href="${esc(it.u)}"><span class="ic">${svg(icons, it.i)}</span><span class="svc-body"><b>${highlight(it.t, hl)}</b><small>${esc(it.k)}</small></span>${svg(icons, 'chevron-left', 'go')}</a></li>`).join('');
+      list.innerHTML = rows
+        ? rows + `<li class="sg-all"><a href="${form.action}?q=${encodeURIComponent(q)}">دیدن همه نتیجه‌ها (${hits.length.toLocaleString('fa-IR')})</a></li>`
+        : `<li class="sg-none">چیزی پیدا نشد؛ کلمه ساده‌تری بنویسید یا <a href="${form.action}?q=${encodeURIComponent(q)}">اینجا</a> را بزنید.</li>`;
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    };
+    input.addEventListener('focus', load);
+    input.addEventListener('input', () => { load()?.then(render); });
+    document.addEventListener('click', (e) => { if (!form.contains(e.target as Node)) close(); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  });
+</script>

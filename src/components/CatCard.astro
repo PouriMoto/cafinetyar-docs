@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+import { toFa } from '../utils';
+interface Props { href: string; title: string; count?: number; icon: string; tone: string; }
+const { href, title, count, icon, tone } = Astro.props;
+---
+<a class={`cat-card tone tone-${tone}`} href={href}>
+  <span class="ic"><Icon name={icon} /></span>
+  <b>{title}</b>
+  {count !== undefined && <small>{toFa(count)} راهنما</small>}
+</a>

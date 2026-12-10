@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import cats from '../data/categories.json';
+import SearchBox from '../components/SearchBox.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CatCard from '../components/CatCard.astro';
+import Icon from '../components/Icon.astro';
+import { url, toFa, enabledMessengers, catBySlug, guideIcon } from '../utils';
+
+const all = (await getCollection('guides', (g) => !g.data.draft)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+// پرکاربردها: حداکثر ۱ مورد از هر دسته تا آیکون‌ها و رنگ‌ها متنوع باشند
+const seenCat = new Set<string>();
+const popular = all.filter((g) => g.data.priority === 'A' && !seenCat.has(g.data.category) && seenCat.add(g.data.category)).slice(0, 8);
+const counts = Object.fromEntries(cats.map((c) => [c.slug, all.filter((g) => g.data.category === c.slug).length]));
+const quick = ['مالیات', 'چک صیادی', 'ثبت‌نام', 'بیمه', 'خودرو', 'پرینت'];
+const catTitle = Object.fromEntries(cats.map((c) => [c.slug, c.title]));
+const catCount = cats.filter((c) => all.some((g) => g.data.category === c.slug)).length;
+const tel = `tel:+98${site.contact.phone.slice(1)}`;
+
+// منابع «بدون قیمت»: سؤال‌ها نباید رقم و تعرفه بدهند
+const faq = [
+  { q: 'کافی نت یار چه خدماتی دارد؟', a: 'راهنمای گام‌به‌گام خدمات دولتی، بانکی، بیمه، مالیات، قضایی و آموزشی، و همچنین انجام کارهایی مثل پرینت، کپی و اسکن.' },
+  { q: 'آیا می‌توانم کارم را به کافی نت یار بسپارم؟', a: 'بله. با ما تماس بگیرید یا از پیام‌رسان‌ها پیام بدهید تا مراحل و مدارک لازم را هماهنگ کنیم.' },
+  { q: 'چرا قیمت خدمات در سایت نیست؟', a: 'هزینه‌ها و تعرفه‌ها مدام تغییر می‌کنند. برای قیمت روز با ما تماس بگیرید.' },
+  { q: 'اطلاعات راهنماها چقدر به‌روز است؟', a: `راهنماها برای سال ${site.year} تنظیم می‌شوند و در صورت تغییر سامانه‌ها اصلاح می‌شوند. بخش‌های نیازمند تایید با هشدار مشخص شده‌اند.` },
+];
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base jsonLd={jsonLd}>
+  <div class="wrap">
+    <section class="home-top">
+      <span class="eyebrow">راهنمای {site.year}</span>
+      <h1>کدام کار را می‌خواهید انجام دهید؟</h1>
+      <p class="lead">اسم کار را بنویسید؛ مراحل را قدم‌به‌قدم نشانتان می‌دهیم.</p>
+      <SearchBox id="home-q" />
+      <div class="quick">
+        {quick.map((q) => <a class="chip-link" href={url(`/search/?q=${encodeURIComponent(q)}`)}>{q}</a>)}
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head"><h2>پرکاربردها</h2><a href={url('/guides/')}>همه خدمات</a></div>
+      <div class="shortcuts">
+        {popular.map((g) => { const c = catBySlug[g.data.category]; return (
+          <a class={`tile tone tone-${c?.tone ?? 'blue'}`} href={url(`/guides/${g.id}/`)}><span class="ic"><Icon name={guideIcon(g.data.title, c?.ti ?? 'file-text')} /></span><b>{g.data.title}</b></a>
+        ); })}
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head"><h2>دسته‌بندی‌ها</h2><a href={url('/categories/')}>مشاهده همه</a></div>
+      <div class="grid">
+        {cats.filter((c) => counts[c.slug]).map((c) => <CatCard href={url(`/categories/${c.slug}/`)} title={c.title} count={counts[c.slug]} icon={c.ti} tone={c.tone} />)}
+      </div>
+    </section>
+
+    <section class="block" id="contact">
+      <div class="help card">
+        <span class="ic"><Icon name="headset" /></span>
+        <div>
+          <h2>کمک می‌خواهید؟</h2>
+          <p>کار را به ما بسپارید یا هر جا گیر کردید بپرسید.</p>
+          <div class="cta-row">
+            {enabledMessengers.map((m) => (
+              <a class={m.id === 'call' ? 'btn' : 'btn ghost'} href={m.url} rel="noopener" target={m.id === 'call' ? undefined : '_blank'}>{m.label}</a>
+            ))}
+          </div>
+          <p class="muted-line">{site.contact.phoneDisplay} · @{site.contact.handle}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>سؤال‌های متداول</h2>
+      <div class="faq">
+        {faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+      </div>
+    </section>
+  </div>
+</Base>

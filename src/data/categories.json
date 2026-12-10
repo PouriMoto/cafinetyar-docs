@@ -1,0 +1,182 @@
+[
+  {
+    "slug": "core",
+    "title": "خدمات پایه کافینت",
+    "icon": "🖨️",
+    "description": "پرینت، کپی، اسکن و کارهای روزمره",
+    "order": 1,
+    "tone": "blue",
+    "ti": "printer"
+  },
+  {
+    "slug": "digital",
+    "title": "خدمات دیجیتال",
+    "icon": "💻",
+    "description": "رمز، احراز هویت، امضا و فایل‌ها",
+    "order": 2,
+    "tone": "indigo",
+    "ti": "device-laptop"
+  },
+  {
+    "slug": "tax",
+    "title": "مالیات",
+    "icon": "🧾",
+    "description": "ثبت‌نام و اظهارنامه مالیاتی",
+    "order": 3,
+    "tone": "amber",
+    "ti": "receipt-tax"
+  },
+  {
+    "slug": "banking",
+    "title": "بانکی",
+    "icon": "🏦",
+    "description": "خدمات بانکی و پرداخت",
+    "order": 4,
+    "tone": "teal",
+    "ti": "building-bank"
+  },
+  {
+    "slug": "business",
+    "title": "کسب‌وکار",
+    "icon": "🏪",
+    "description": "جواز، کد اقتصادی و ثبت شرکت",
+    "order": 5,
+    "tone": "orange",
+    "ti": "building-store"
+  },
+  {
+    "slug": "customs",
+    "title": "گمرک و تجارت",
+    "icon": "🚢",
+    "description": "کارت بازرگانی و امور گمرکی",
+    "order": 6,
+    "tone": "cyan",
+    "ti": "ship"
+  },
+  {
+    "slug": "insurance",
+    "title": "بیمه",
+    "icon": "🛡️",
+    "description": "تامین اجتماعی و بیمه‌ها",
+    "order": 7,
+    "tone": "green",
+    "ti": "shield-check"
+  },
+  {
+    "slug": "welfare",
+    "title": "رفاه و یارانه",
+    "icon": "🤝",
+    "description": "یارانه، کمک‌ها و خدمات رفاهی",
+    "order": 8,
+    "tone": "pink",
+    "ti": "heart-handshake"
+  },
+  {
+    "slug": "judiciary",
+    "title": "قضایی",
+    "icon": "⚖️",
+    "description": "ثنا، ابلاغ و خدمات قضایی",
+    "order": 9,
+    "tone": "violet",
+    "ti": "scale"
+  },
+  {
+    "slug": "police",
+    "title": "پلیس",
+    "icon": "👮",
+    "description": "+۱۰ و خدمات انتظامی",
+    "order": 10,
+    "tone": "blue",
+    "ti": "shield-half"
+  },
+  {
+    "slug": "civil-registry",
+    "title": "ثبت احوال",
+    "icon": "🪪",
+    "description": "شناسنامه و کارت ملی",
+    "order": 11,
+    "tone": "lime",
+    "ti": "id"
+  },
+  {
+    "slug": "vehicle",
+    "title": "خودرو",
+    "icon": "🚗",
+    "description": "نقل و انتقال، خلافی و بیمه",
+    "order": 12,
+    "tone": "red",
+    "ti": "car"
+  },
+  {
+    "slug": "real-estate",
+    "title": "املاک",
+    "icon": "🏠",
+    "description": "اجاره‌نامه و امور ملکی",
+    "order": 13,
+    "tone": "orange",
+    "ti": "building-estate"
+  },
+  {
+    "slug": "edu",
+    "title": "آموزش",
+    "icon": "🎓",
+    "description": "ثبت‌نام مدارس و کتاب درسی",
+    "order": 14,
+    "tone": "indigo",
+    "ti": "school"
+  },
+  {
+    "slug": "uni",
+    "title": "دانشگاهی",
+    "icon": "🏛️",
+    "description": "کنکور و خدمات دانشگاه",
+    "order": 15,
+    "tone": "violet",
+    "ti": "certificate"
+  },
+  {
+    "slug": "health",
+    "title": "سلامت",
+    "icon": "🩺",
+    "description": "نسخه الکترونیک و خدمات درمانی",
+    "order": 16,
+    "tone": "pink",
+    "ti": "stethoscope"
+  },
+  {
+    "slug": "telecom",
+    "title": "مخابرات",
+    "icon": "📱",
+    "description": "سیم‌کارت، رجیستری و اینترنت",
+    "order": 17,
+    "tone": "cyan",
+    "ti": "device-mobile"
+  },
+  {
+    "slug": "utilities",
+    "title": "قبوض و خدمات شهری",
+    "icon": "💡",
+    "description": "آب، برق، گاز و شهرداری",
+    "order": 18,
+    "tone": "amber",
+    "ti": "bulb"
+  },
+  {
+    "slug": "pilgrimage",
+    "title": "زیارت",
+    "icon": "🕌",
+    "description": "ثبت‌نام عتبات و سفرهای زیارتی",
+    "order": 19,
+    "tone": "green",
+    "ti": "building-mosque"
+  },
+  {
+    "slug": "other",
+    "title": "متفرقه",
+    "icon": "📄",
+    "description": "تنظیم قولنامه و اسناد عادی",
+    "order": 20,
+    "tone": "violet",
+    "ti": "files"
+  }
+]
