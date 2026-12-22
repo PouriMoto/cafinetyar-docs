@@ -1,0 +1,25 @@
+---
+// «از کجا شروع کنیم؟» در صفحه اول: درِ ورود به هر بخش، با تصویر کوچک.
+import allHubs from '../data/hubs.json';
+import { isOn } from '../features';
+const hubs = allHubs.filter((h: any) => isOn(h.feature));
+import Icon from './Icon.astro';
+import { hubImage } from '../lib-hub';
+import { url } from '../utils';
+---
+<section class="block doors" aria-labelledby="doors-h">
+  <div class="sec-head"><h2 id="doors-h">از کجا شروع کنیم؟</h2></div>
+  <div class="doors-grid">
+    {hubs.map((h) => {
+      const img = hubImage(h.key);
+      const Tag = h.ready ? 'a' : 'div';
+      return (
+        <Tag class={`door tone tone-${h.tone}${h.ready ? '' : ' soon'}`} href={h.ready ? url(h.href) : undefined}>
+          <img src={img.src} alt={img.alt} width="96" height="96" loading="lazy" />
+          <span class="door-body"><b><Icon name={h.ti} />{h.title}</b><small>{h.desc}</small></span>
+          {h.ready ? <Icon name="chevron-left" class="go" /> : <span class="soon-badge">به‌زودی</span>}
+        </Tag>
+      );
+    })}
+  </div>
+</section>

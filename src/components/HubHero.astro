@@ -1,0 +1,18 @@
+---
+// هیروی هاب‌ها، هم‌شکل صفحه اول: متن + تصویر مربعی (SVG موقت یا تصویر واقعی).
+import HubNav from './HubNav.astro';
+import { hubImage } from '../lib-hub';
+interface Props { hub: string; eyebrow?: string; title: string; lead?: string }
+const { hub, eyebrow, title, lead } = Astro.props;
+const img = hubImage(hub);
+---
+<HubNav active={hub} />
+<section class="home-hero hub-hero">
+  <div class="home-top">
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+  <div class="hero-pic"><img src={img.src} alt={img.alt} width="720" height="720" loading="eager" /></div>
+</section>

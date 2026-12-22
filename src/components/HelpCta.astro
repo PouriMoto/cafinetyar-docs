@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import SocialIcon from './SocialIcon.astro';
+import { DELIVERY, enabledMessengers, routeLinks, service, loc, peyk, telHref, addressMapHref, fullAddress } from '../utils';
+interface Props { delivery?: 'remote' | 'both' | 'bandarabbas'; title?: string; peykOn?: boolean }
+const { delivery = 'remote', title = '', peykOn = false } = Astro.props;
+const d = DELIVERY[delivery];
+const msg = title ? `سلام، برای «${title}» کمک می‌خواهم.` : 'سلام، برای انجام کارم کمک می‌خواهم.';
+const has = (id: string) => enabledMessengers.find((m) => m.id === id);
+const bale = has('bale');
+const rubika = has('rubika');
+const inPerson = delivery !== 'remote';
+---
+<aside class="ways card" aria-label="سفارش انجام کار">
+  <div class="ways-head">
+    <span class="chip help-badge"><Icon name={delivery === 'bandarabbas' ? 'map-pin' : 'world'} />{d.badge}</span>
+    <h2>{d.title}</h2>
+    <p>{d.text}</p>
+  </div>
+  <div class="ways-grid">
+    {bale && <a class="way way-bale" href={bale.url} target="_blank" rel="noopener"><SocialIcon id="bale" /><b>پیام در بله</b><small>شروع سفارش و ارسال مدارک</small></a>}
+    <a class="way way-call" href={telHref}><SocialIcon id="call" /><b>تماس مستقیم</b><small>همین حالا با ما حرف بزنید</small></a>
+    {rubika && <a class="way way-rubika" href={rubika.url} target="_blank" rel="noopener"><SocialIcon id="rubika" /><b>پیام در روبیکا</b><small>پیگیری و ارسال مدارک</small></a>}
+  </div>
+  {(peykOn && inPerson) && (
+    <div class="peyk">
+      <span class="peyk-ic"><Icon name="truck-delivery" /></span>
+      <div><b>{peyk.line}</b><p>{peyk.text}</p></div>
+    </div>
+  )}
+  {inPerson && (
+    <p class="ways-loc"><Icon name="map-pin" /><a href={addressMapHref} target="_blank" rel="noopener">{fullAddress}</a>{routeLinks[0] && <a class="chip-link" href={routeLinks[0].href} target="_blank" rel="noopener">مسیریابی</a>}</p>
+  )}
+  <p class="muted-line">{service.inPersonLine} · {service.remoteLine}</p>
+</aside>

@@ -1,0 +1,36 @@
+---
+// سه راه دریافت خدمت (زیر کارت‌های خدمات صفحه اول)
+import Icon from './Icon.astro';
+import SocialIcon from './SocialIcon.astro';
+import { url, service, enabledMessengers, waHref, peyk, routeLinks, addressMapHref } from '../utils';
+const tg = enabledMessengers.find((m) => m.id === 'telegram');
+---
+<section class="block ways-home" aria-labelledby="ways-h">
+  <div class="sec-head"><h2 id="ways-h">سه راه برای انجام کارتان</h2></div>
+  <div class="ways3">
+    <article class="way3 tone tone-blue">
+      <span class="ic"><Icon name="list-details" /></span>
+      <h3>خودتان انجام دهید</h3>
+      <p>مراحل ساده و تصویری، مدارک لازم و خطاهای رایج؛ همه رایگان.</p>
+      <a class="btn" href={url('/guides/')}>مشاهده راهنماها</a>
+    </article>
+    <article class="way3 tone tone-green">
+      <span class="ic"><Icon name="world" /></span>
+      <h3>آنلاین به ما بسپارید</h3>
+      <p>{service.remoteLine}. مدارک را بفرستید، کار را ما انجام می‌دهیم.</p>
+      <div class="cta-row">
+        <a class="btn wa" href={waHref('سلام، می‌خواهم کارم را آنلاین به شما بسپارم.')} target="_blank" rel="noopener"><SocialIcon id="whatsapp" />واتساپ</a>
+        {tg && <a class="btn tg" href={tg.url} target="_blank" rel="noopener"><SocialIcon id="telegram" />تلگرام</a>}
+      </div>
+    </article>
+    <article class="way3 tone tone-amber">
+      <span class="ic"><Icon name="truck-delivery" /></span>
+      <h3>حضوری یا با اسنپ‌پیک</h3>
+      <p>{service.inPersonLine}: پرینت، کپی، اسکن، لمینت و صحافی؛ {peyk.line}.</p>
+      <div class="cta-row">
+        <a class="btn gold" href={url('/bandarabbas/')}>خدمات حضوری</a>
+        {routeLinks[0] && <a class="btn ghost" href={routeLinks[0].href} target="_blank" rel="noopener"><Icon name="route" />مسیریابی</a>}
+      </div>
+    </article>
+  </div>
+</section>

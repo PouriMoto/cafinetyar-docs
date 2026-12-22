@@ -1,0 +1,202 @@
+{
+  "_help": "منبع چیت‌شیت دستورها. هر دستور تازه‌ای که به package.json اضافه می‌شود باید اینجا هم یک ردیف داشته باشد؛ بعد «npm run cheatsheet» فایل docs/COMMANDS.md را دوباره می‌سازد. (preflight اگر ردیفی کم باشد خطا می‌دهد.)",
+  "groups": [
+    {
+      "id": "dashboard",
+      "title": "۰. داشبورد مدیریت (پیشنهاد اصلی)",
+      "items": [
+        {
+          "script": "dashboard",
+          "what": "داشبورد مدیریت را باز می‌کند؛ همه‌ی کارهای زیر با دکمه و بدون ترمینال انجام می‌شود",
+          "example": "npm run dashboard  ← یا فایل Start-Dashboard.bat را دوبار کلیک کنید؛ آدرس http://localhost:4399"
+        },
+        {
+          "script": "dashboard:setup",
+          "what": "Playwright و کرومیوم را فقط اگر نصب نیستند نصب می‌کند (مسیر کرومیوم از تنظیمات داشبورد)",
+          "example": "npm run dashboard:setup"
+        },
+        {
+          "script": "dashboard:test",
+          "what": "آزمون خودکار داشبورد روی یک کپی موقت از پروژه (به فایل‌های واقعی دست نمی‌زند)",
+          "example": "npm run dashboard:test"
+        },
+        {
+          "script": "postinstall",
+          "what": "خودکار بعد از npm install اجرا می‌شود: Playwright و کرومیوم را فقط اگر نباشند نصب می‌کند (در GitHub Actions کاری نمی‌کند)",
+          "example": "(خودکار؛ لازم نیست دستی بزنید)"
+        }
+      ]
+    },
+    {
+      "id": "daily",
+      "title": "۱. روزمره: ساخت، دیدن، بررسی",
+      "items": [
+        {
+          "script": "dev",
+          "what": "سایت را روی سیستم خودتان اجرا می‌کند و با هر ذخیره تازه می‌شود",
+          "example": "npm run dev  ← بعد http://localhost:4321/cafinetyar-docs/"
+        },
+        {
+          "script": "build",
+          "what": "نسخه نهایی سایت را در پوشه dist می‌سازد",
+          "example": "npm run build",
+          "note": "اگر بعد از تغییر افزونه یا کامپوننت چیز عجیبی دیدید: rm -rf .astro node_modules/.astro dist"
+        },
+        {
+          "script": "preview",
+          "what": "نسخه ساخته‌شده (dist) را مثل سایت واقعی نشان می‌دهد",
+          "example": "npm run build && npm run preview"
+        },
+        {
+          "script": "preflight",
+          "what": "بررسی نهایی پیش از انتشار (تنظیمات، فایل‌ها، build، seo، review)",
+          "example": "npm run preflight",
+          "note": "اگر «آماده انتشار است» نوشت، git push کنید"
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "۲. کیفیت و سئو",
+      "items": [
+        {
+          "script": "validate",
+          "what": "فرانت‌مَتر و مراحل همه راهنماها را بررسی می‌کند (خطا و هشدار)",
+          "example": "npm run validate  /  npm run validate -- --warn"
+        },
+        {
+          "script": "seo",
+          "what": "ساختار سئوی صفحه‌های ساخته‌شده را بررسی می‌کند (title، canonical، schema…)",
+          "example": "npm run seo",
+          "note": "بعد از build بزنید"
+        },
+        {
+          "script": "review",
+          "what": "گزارش کارهای باز: متن کوتاه، بدون تصویر، هشدارهای تایید",
+          "example": "npm run review"
+        },
+        {
+          "script": "tone",
+          "what": "لحن متن‌ها را با راهنمای صدا می‌سنجد",
+          "example": "npm run tone  /  npm run tone -- --list"
+        },
+        {
+          "script": "read",
+          "what": "قابل‌فهم بودن متن برای مبتدی را می‌سنجد (جمله بلند، اصطلاح بدون توضیح)",
+          "example": "npm run read -- src/content/guides/tax"
+        },
+        {
+          "script": "links",
+          "what": "برای راهنما/مقاله/قانون، لینک داخلی پیشنهاد می‌دهد",
+          "example": "npm run links -- TAX-001"
+        },
+        {
+          "script": "quality",
+          "what": "وضعیت اعتماد هر راهنما را نشان می‌دهد یا عوض می‌کند (🔴 🟡 🟢)",
+          "example": "npm run quality -- --list  ·  npm run quality -- set TAX-011 verified-text",
+          "note": "فقط بعد از انجام واقعی کار روی سامانه 🟡/🟢 بزنید"
+        },
+        {
+          "script": "content",
+          "what": "ابزار عمومی محتوا (validate، tone، steps، quality، ingest)",
+          "example": "npm run content -- ingest drafts/x.md --publish"
+        },
+        {
+          "script": "steps",
+          "what": "مرحله‌های یک راهنما را شماره‌دار فهرست می‌کند",
+          "example": "npm run steps -- TAX-001"
+        }
+      ]
+    },
+    {
+      "id": "sections",
+      "title": "۳. بخش‌های اختیاری و صفحه اول",
+      "items": [
+        {
+          "script": "features",
+          "what": "بخش‌های قوانین، مقاله‌ها، چاپ و دفتر فنی را روشن/خاموش می‌کند",
+          "example": "npm run features  ·  npm run features -- on laws  ·  npm run features -- off articles",
+          "note": "بعدش کش را پاک و build کنید"
+        }
+      ]
+    },
+    {
+      "id": "shots",
+      "title": "۴. تصویر مرحله‌ها (۱۹C و ۱۹D)",
+      "items": [
+        {
+          "script": "targets",
+          "what": "از متن راهنماها فهرست سامانه‌ها و مرحله‌های دارای آدرس را می‌سازد (targets.json و PORTALS.md)",
+          "example": "npm run targets  /  npm run targets -- --dry"
+        },
+        {
+          "script": "shoot",
+          "what": "از صفحه‌های عمومی سامانه‌ها خودکار عکس می‌گیرد (تار، نقطه‌چین، کادر شماره‌دار)",
+          "example": "npm run shoot -- --list  ·  npm run shoot -- --check  ·  npm run shoot -- VEH-001  ·  npm run shoot -- --all  ·  npm run shoot -- VEH-001 --mobile",
+          "note": "یک‌بار: npx playwright install chromium. صفحه رمزدار/کپچا رد می‌شود"
+        },
+        {
+          "script": "frames",
+          "what": "از فیلم ضبط‌شده صفحه، با هر تغییر صفحه یک عکس بیرون می‌کشد",
+          "example": "npm run frames -- فیلم.mp4 VEH-001  ·  --sens 0.05  ·  --every 3  ·  --max 25",
+          "note": "نیاز به ffmpeg. بعد در استودیو «چند عکس پشت‌سرهم»"
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "title": "۵. جمع‌آوری و بازنویسی محتوا",
+      "items": [
+        {
+          "script": "scrape",
+          "what": "صفحه‌های منبع را مؤدبانه دانلود می‌کند (فقط برای طرح، نه کپی)",
+          "example": "npm run scrape -- discover cafeneti"
+        },
+        {
+          "script": "draft",
+          "what": "از داده‌های اسکرپ‌شده «پیش‌نویس طرح» می‌سازد",
+          "example": "npm run draft"
+        },
+        {
+          "script": "rewrite",
+          "what": "بازنویسی با Claude API (نیاز به کلید در .env)",
+          "example": "npm run rewrite -- scraped/x.json --category tax --code TAX-022 --dry-run"
+        }
+      ]
+    },
+    {
+      "id": "ops",
+      "title": "۶. دامنه و انتشار",
+      "items": [
+        {
+          "script": "domain",
+          "what": "دامنه سفارشی را در سایت تنظیم می‌کند (CNAME، sitemap، canonical)",
+          "example": "npm run domain -- cafinetyar.ir  /  npm run domain -- --clear"
+        },
+        {
+          "script": "cheatsheet",
+          "what": "همین چیت‌شیت را از tools/commands.json دوباره می‌سازد",
+          "example": "npm run cheatsheet  /  npm run cheatsheet -- --check"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "title": "استودیو راهنما",
+      "path": "tools/guide-studio/index.html",
+      "what": "فایل را با دابل‌کلیک در مرورگر باز کنید. index.md راهنما را بدهید؛ متن مرحله‌ها و مقاله، مرحله اضافه/حذف/جابه‌جا، عکس (چسباندن، چندتایی، از shoot/frames)، تار کردن، alt و نکته، و مشخصات سئو را ویرایش و خروجی zip بگیرید."
+    }
+  ],
+  "git": [
+    {
+      "cmd": "git add . && git commit -m \"توضیح\"",
+      "what": "تغییرات را ذخیره (commit) می‌کند"
+    },
+    {
+      "cmd": "git push",
+      "what": "می‌فرستد به گیت‌هاب؛ ساخت و انتشار خودکار شروع می‌شود"
+    }
+  ],
+  "after": "بعد از هر نشست: اگر دستور تازه‌ای ساخته شد، یک ردیف در tools/commands.json بنویسید و «npm run cheatsheet» را بزنید."
+}

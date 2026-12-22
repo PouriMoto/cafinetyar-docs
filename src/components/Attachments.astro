@@ -1,0 +1,9 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { url } from '../utils';
+const { code } = Astro.props;
+let items: any[] = [];
+try { items = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/attachments', code, 'manifest.json'), 'utf8')).items.filter((x: any) => x.downloadable); } catch {}
+---
+{items.length > 0 && (<section><h2>فایل‌های قابل دانلود</h2><ul>{items.map((x) => <li><a href={url(`/attachments/${code}/${encodeURIComponent(x.file)}`)} download>{x.title}</a></li>)}</ul></section>)}

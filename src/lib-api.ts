@@ -1,11 +1,11 @@
 import { getCollection } from 'astro:content';
 import cats from './data/categories.json';
 import site from './data/site.json';
-import { absUrl } from './utils';
+import { absUrl, isPublished } from './utils';
 
 /** همه راهنماهای منتشرشده (بدون پیش‌نویس) با قالب ساده برای API */
 export async function publicGuides() {
-  const all = (await getCollection('guides', (g) => !g.data.draft)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+  const all = (await getCollection('guides', (g) => isPublished(g))).sort((a, b) => a.data.code.localeCompare(b.data.code));
   return all.map((g) => ({
     id: g.id,
     code: g.data.code,
@@ -15,6 +15,9 @@ export async function publicGuides() {
     portal: g.data.portal ?? '',
     difficulty: g.data.difficulty ?? '',
     status: g.data.status,
+    quality: g.data.quality,
+    hasVideo: !!g.data.video,
+    stepImages: g.data.steps.filter((x) => x.image).length,
     related: g.data.related,
     url: absUrl(`/guides/${g.id}/`),
     api: absUrl(`/api/guides/${g.id}.json`),

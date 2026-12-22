@@ -1,0 +1,27 @@
+---
+// «درباره این راهنما»: چند جمله کاربرمحور از اطلاعات خودِ راهنما (سامانه، زمان، حضوری/آنلاین) + لینک داخلی توصیفی.
+// فقط حقایقی که در فرانت‌مَتر هست؛ چیزی ساخته نمی‌شود.
+import { getCollection } from 'astro:content';
+import { url, catBySlug, isPublished, service } from '../utils';
+interface Props { code: string; title: string; category: string; portal?: string; timeNeeded?: string; delivery: 'remote' | 'both' | 'bandarabbas'; }
+const { code, title, category, portal, timeNeeded, delivery } = Astro.props;
+const short = title.split('؛')[0];
+const cat = catBySlug[category];
+const hasPortal = portal && !['General', 'عمومی'].includes(portal);
+const same = hasPortal ? (await getCollection('guides', (g) => isPublished(g) && g.data.portal === portal && g.data.code !== code)).sort((a, b) => a.data.code.localeCompare(b.data.code)).slice(0, 4) : [];
+const inPerson = delivery !== 'remote';
+---
+<section class="about card" aria-labelledby="about-h">
+  <h2 id="about-h">درباره «{short}»</h2>
+  <p>
+    این راهنما از بخش <a href={url(`/categories/${category}/`)}>{cat?.title ?? category}</a> است{hasPortal ? <>؛ کار از طریق سامانه <b>{portal}</b> انجام می‌شود</> : ''}.
+    {timeNeeded ? <> معمولاً حدود {timeNeeded} زمان می‌برد.</> : ''}
+    {delivery === 'remote' && <> اگر خودتان وقت یا حوصله ندارید، می‌توانید آن را آنلاین و برای هر شهری به ما <a href={url('/#contact')}>بسپارید</a>.</>}
+    {delivery === 'both' && <> خودتان مراحل را پیش ببرید، یا آن را به ما بسپارید: آنلاین برای همه شهرها و حضوری در <a href={url('/bandarabbas/')}>دفتر {service.inPersonCity}</a>.</>}
+    {delivery === 'bandarabbas' && <> این خدمت فقط حضوری و در <a href={url('/bandarabbas/')}>دفتر {service.inPersonCity}</a> انجام می‌شود؛ <a href={url('/cafinet-bandarabbas/')}>خدمات کافی‌نت بندرعباس</a> را هم ببینید.</>}
+  </p>
+  {same.length > 0 && (
+    <p class="about-more">راهنماهای دیگر سامانه {portal}: {same.map((g, i) => <>{i > 0 && '، '}<a href={url(`/guides/${g.id}/`)}>{g.data.title.split('؛')[0]}</a></>)}.</p>
+  )}
+  <p class="about-more"><a href={url(`/categories/${category}/`)}>همه راهنماهای {cat?.title ?? category}</a> · <a href={url('/guides/')}>فهرست همه خدمات</a></p>
+</section>

@@ -16,6 +16,6 @@
 - `src/content/guides/<دسته>/<کد>/index.md` — راهنماها
 - `src/data/site.json` و `categories.json` — تنظیمات و دسته‌ها
 - `docs/` — راهنماهای کار (شروع از `deploy-and-ops-guide.md`)
-- `HANDOFF.md` و `LOG.md` — وضعیت پروژه برای ادامه کار
+- `PROJECT.md` — تنها سند زنده‌ی پروژه؛ `CHANGELOG.md` — نسخه‌ها؛ **داشبورد: `Start-Dashboard.bat`** (راهنما: `docs/DASHBOARD-GUIDE.md`)
 
 انتشار: هر push روی `main` سایت را با GitHub Actions به GitHub Pages می‌برد.

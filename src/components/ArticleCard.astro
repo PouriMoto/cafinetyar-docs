@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+interface Props { href: string; title: string; description: string; level: string; minutes?: number; tone: string; icon: string }
+const { href, title, description, level, minutes, tone, icon } = Astro.props;
+---
+<a class={`acard tone tone-${tone}`} href={href}>
+  <span class="ic"><Icon name={icon} /></span>
+  <b>{title}</b>
+  <small>{description}</small>
+  <span class="ameta"><span>{level}</span>{minutes && <span>{minutes} دقیقه مطالعه</span>}</span>
+</a>

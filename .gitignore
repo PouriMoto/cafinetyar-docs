@@ -4,3 +4,18 @@ dist
 .env
 scraped/*
 !scraped/.gitkeep
+drafts/shots/
+
+# داشبورد: داده‌ی شخصی (رمزهای هش‌شده، توکن گیت‌هاب، لاگ، نسخه‌های پشتیبان، فیلم‌ها)؛ هرگز در گیت نباشد
+dashboard/.data/
+drafts/
+
+# فایل‌های موقت و محلی
+.env.*
+!.env.example
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,23 @@
+---
+// «خدمات بیشتر از همین دسته»: لینک داخلی خودکار؛ هر مقاله به ۴ مقاله بعدیِ همان دسته (به‌صورت چرخشی) لینک می‌دهد تا هیچ مقاله‌ای بدون لینک ورودی نماند.
+import { getCollection } from 'astro:content';
+import ServiceCard from './ServiceCard.astro';
+import { url, guideIcon, catBySlug, isPublished } from '../utils';
+interface Props { code: string; category: string; skip?: string[] }
+const { code, category, skip = [] } = Astro.props;
+const all = (await getCollection('guides', (g) => isPublished(g) && g.data.category === category)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+const i = all.findIndex((g) => g.data.code === code);
+const picks: typeof all = [];
+for (let k = 1; k < all.length && picks.length < 4; k++) {
+  const g = all[(i + k) % all.length];
+  if (!skip.includes(g.data.code)) picks.push(g);
+}
+const cat = catBySlug[category];
+---
+{picks.length > 0 && (
+  <section class="related more">
+    <h2>خدمات بیشتر در «{cat?.title ?? category}»</h2>
+    <ul class="list">{picks.map((g) => <li><ServiceCard href={url(`/guides/${g.id}/`)} quality={g.data.quality} title={g.data.title} code={g.data.code} icon={guideIcon(g.data.title, cat?.ti ?? 'file-text')} tone={cat?.tone ?? 'blue'} /></li>)}</ul>
+    <p class="muted-line"><a href={url(`/categories/${category}/`)}>همه راهنماهای {cat?.title ?? category}</a></p>
+  </section>
+)}

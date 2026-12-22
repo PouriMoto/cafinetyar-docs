@@ -1,0 +1,61 @@
+---
+import { features } from '../features';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HelpCta from '../components/HelpCta.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Icon from '../components/Icon.astro';
+import HubHero from '../components/HubHero.astro';
+import site from '../data/site.json';
+import { url, guideIcon, catBySlug, loc, service, peyk, fullAddress, addressMapHref, routeLinks, telHref, landlineHref, absUrl, isPublished } from '../utils';
+
+const local = (await getCollection('guides', (g) => isPublished(g) && ['bandarabbas', 'both'].includes(g.data.delivery))).sort((a, b) => a.data.code.localeCompare(b.data.code));
+const names = local.map((g) => g.data.title.split('؛')[0]);
+const faq = [
+  { q: 'کافی نت یار در بندرعباس کجاست؟', a: `آدرس: ${fullAddress}. با دکمه مسیریابی همین صفحه می‌توانید مستقیم با نقشه به دفتر برسید.` },
+  { q: 'چه خدماتی را در بندرعباس حضوری انجام می‌دهید؟', a: `${names.slice(0, 8).join('، ')} و خدمات مشابه چاپ و کاغذی. کارهای اینترنتی (مالیات، بیمه، ثبت‌نام و...) را هم می‌توانید حضوری یا آنلاین به ما بسپارید.` },
+  { q: 'پرینت را با اسنپ‌پیک می‌فرستید؟', a: `بله، در بندرعباس. ${peyk.text}` },
+  { q: 'اگر در بندرعباس نیستم، می‌توانم از شما کمک بگیرم؟', a: 'بله. کارهای اینترنتی را برای همه شهرها آنلاین انجام می‌دهیم. فقط خدمات حضوری (پرینت، کپی، اسکن، لمینت و...) مخصوص بندرعباس است.' },
+  { q: 'چطور سفارش بدهم؟', a: `با تماس ${site.contact.phoneDisplay} یا ${site.contact.landlineDisplay}، یا پیام در واتساپ و تلگرام. فایل یا مدارک را می‌فرستید و ما هماهنگ می‌کنیم.` },
+];
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'کافی نت و خدمات حضوری در بندرعباس', inLanguage: 'fa', about: { '@id': new URL(url('/#business'), Astro.site).href } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'خدمات حضوری کافی نت یار در بندرعباس', itemListElement: local.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.data.title.split('؛')[0], url: absUrl(`/guides/${g.id}/`) })) },
+];
+---
+<Base title="کافی نت در بندرعباس؛ پرینت، کپی، اسکن و ارسال با اسنپ‌پیک" description={`کافی نت یار در آزادشهر بندرعباس، خیابان سپاه: پرینت، کپی، اسکن، لمینت و فنر زنی حضوری با امکان ارسال با اسنپ‌پیک. کارهای اینترنتی هم آنلاین برای همه شهرها.`} jsonLd={jsonLd}>
+  <div class="wrap section">
+    <HubHero hub="bandarabbas" eyebrow={`${service.inPersonCity}، ${service.inPersonProvince}`} title="آدرس، تماس و خدمات حضوری در بندرعباس" lead="دفتر کافی نت یار در آزادشهر بندرعباس، خیابان سپاه. پرینت و کپی و اسکن را حضوری انجام دهید یا با اسنپ‌پیک تحویل بگیرید." />
+
+    <div class="card loc-card">
+      <h2>آدرس و تماس</h2>
+      <ul class="loc-list">
+        <li><Icon name="map-pin" /><a href={addressMapHref} target="_blank" rel="noopener">{fullAddress}</a></li>
+        <li><Icon name="device-mobile" /><a href={telHref}>{site.contact.phoneDisplay}</a></li>
+        <li><Icon name="phone" /><a href={landlineHref}>{site.contact.landlineDisplay}</a></li>
+        {loc.hours && <li><Icon name="clock" /><span>{loc.hours}</span></li>}
+      </ul>
+      <div class="route-row">{routeLinks.map((r, i) => <a class={i === 0 ? 'btn gold' : 'btn ghost'} href={r.href} target={r.id === 'geo' ? undefined : '_blank'} rel="noopener"><Icon name="route" />{r.label}</a>)}</div>
+    </div>
+
+    <h2 class="mt">چرا حضوری یا با اسنپ‌پیک؟</h2>
+    <div class="ways3">
+      <article class="way3 tone tone-amber"><span class="ic"><Icon name="truck-delivery" /></span><h3>{peyk.line}</h3><p>{peyk.text}</p></article>
+      <article class="way3 tone tone-blue"><span class="ic"><Icon name="message-circle" /></span><h3>سفارش با یک پیام</h3><p>فایل را در واتساپ یا تلگرام بفرستید تا قبل از آمدنتان آماده شود.</p></article>
+      <article class="way3 tone tone-green"><span class="ic"><Icon name="list-details" /></span><h3>راهنمای قبل از مراجعه</h3><p>هر خدمت راهنمای مدارک و مراحل دارد تا دست‌خالی برنگردید.</p></article>
+    </div>
+
+    <h2 class="mt">خدمات حضوری را از اینجا ببینید</h2>
+    <div class="ways3">
+      <a class="way3 tone tone-teal" href={url('/cafinet-bandarabbas/')}><span class="ic"><Icon name="device-desktop" /></span><h3>کافی‌نت بندرعباس</h3><p>پرینت، کپی، اسکن، لمینت، فنر زنی و انجام حضوری کارهای اینترنتی ({local.length} خدمت).</p><span class="btn">مشاهده خدمات</span></a>
+      {features.printOffice && (<a class="way3 tone tone-amber" href={url('/print-technical-office/')}><span class="ic"><Icon name="printer" /></span><h3>چاپ و دفتر فنی</h3><p>چاپ تخصصی و خدمات دفتر فنی؛ به‌زودی تکمیل می‌شود.</p><span class="btn ghost">اطلاعات بیشتر</span></a>)}
+    </div>
+
+    <HelpCta delivery="both" peykOn={true} title="خدمات حضوری بندرعباس" />
+
+    <section class="guide-faq"><h2>سؤال‌های متداول درباره کافی نت یار بندرعباس</h2>
+      <div class="faq">{faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </section>
+  </div>
+</Base>

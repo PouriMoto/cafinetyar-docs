@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { aparatEmbed, aparatPage, mp4Url } from '../utils';
+interface Props { video: any; }
+const { video } = Astro.props;
+const isAparat = video.provider === 'aparat';
+---
+<section class="guide-video" aria-label="ویدیوی آموزشی">
+  <p class="gv-title"><span aria-hidden="true">🎬</span> ویدیو: {video.title}</p>
+  {isAparat ? (
+    <a class="gv-box gv-facade" href={aparatPage(video.id)} target="_blank" rel="noopener" data-embed={aparatEmbed(video.id)} data-title={video.title}>
+      {video.poster ? <Image src={video.poster} alt="" widths={[480, 800, 1200]} sizes="(min-width: 800px) 760px, 100vw" /> : <span class="gv-blank"></span>}
+      <span class="gv-play" aria-hidden="true">▶</span>
+      <span class="sr-only">پخش ویدیو در آپارات</span>
+    </a>
+  ) : (
+    <video class="gv-box" controls preload="none" playsinline poster={video.poster?.src}>
+      <source src={mp4Url(video.src)} type="video/mp4" />
+      مرورگر شما پخش ویدیو را پشتیبانی نمی‌کند. <a href={mp4Url(video.src)}>دانلود ویدیو</a>
+    </video>
+  )}
+  {isAparat && <p class="gv-note">با زدن دکمه پخش، ویدیو از آپارات بارگذاری می‌شود.</p>}
+</section>
+<script>
+  // پخش‌کننده آپارات فقط بعد از کلیک بارگذاری می‌شود (سایت سریع می‌ماند)؛ بدون جاوااسکریپت لینک به آپارات باز می‌شود
+  document.querySelectorAll<HTMLAnchorElement>('.gv-facade').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const f = document.createElement('iframe');
+      f.src = a.dataset.embed ?? '';
+      f.title = a.dataset.title ?? 'ویدیو';
+      f.allowFullscreen = true;
+      f.setAttribute('allow', 'fullscreen');
+      f.className = 'gv-box';
+      a.replaceWith(f);
+    });
+  });
+</script>

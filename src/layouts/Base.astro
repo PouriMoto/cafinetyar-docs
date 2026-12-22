@@ -6,7 +6,8 @@ import site from '../data/site.json';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import BottomNav from '../components/BottomNav.astro';
 import Icon from '../components/Icon.astro';
-import { url } from '../utils';
+import Footer from '../components/Footer.astro';
+import { url, loc, hasCoords, enabledMessengers, fullAddress } from '../utils';
 
 interface Props { title?: string; description?: string; image?: string; type?: 'website' | 'article'; noindex?: boolean; jsonLd?: object[]; }
 const { title, description = site.description, image, type = 'website', noindex = false, jsonLd = [] } = Astro.props;
@@ -15,8 +16,17 @@ const _path = Astro.url.pathname.replace(url('/'), '/');
 const isActive = (h: string) => (h === '/' ? _path === '/' : _path.startsWith(h));
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : new URL(url('/og.png'), Astro.site).href;
-const org = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: site.name, url: new URL(url('/'), Astro.site).href,
-  telephone: '+98' + site.contact.phone.slice(1), description: site.description };
+const sameAs = enabledMessengers.filter((m) => m.url.startsWith('http')).map((m) => m.url);
+const org: Record<string, unknown> = { '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': new URL(url('/#business'), Astro.site).href,
+  name: site.name, alternateName: 'کافی‌نت یار بندرعباس', url: new URL(url('/'), Astro.site).href, image: new URL(url('/og.png'), Astro.site).href,
+  telephone: ['+98' + site.contact.phone.slice(1), '+98' + site.contact.landline.slice(1)], description: site.description, inLanguage: 'fa',
+  address: { '@type': 'PostalAddress', streetAddress: loc.address, addressLocality: loc.city, addressRegion: loc.province, addressCountry: 'IR' },
+  areaServed: [{ '@type': 'City', name: loc.city }, { '@type': 'Country', name: 'ایران' }],
+  knowsAbout: ['پرینت', 'کپی', 'اسکن', 'لمینت', 'صحافی', 'مالیات', 'بیمه', 'ثبت‌نام اینترنتی', 'خدمات بانکی'],
+  contactPoint: [{ '@type': 'ContactPoint', telephone: '+98' + site.contact.phone.slice(1), contactType: 'customer service', availableLanguage: 'fa' }],
+  ...(sameAs.length ? { sameAs } : {}),
+  ...(hasCoords ? { geo: { '@type': 'GeoCoordinates', latitude: loc.lat, longitude: loc.lng } } : {}),
+  ...(loc.neshanUrl ? { hasMap: loc.neshanUrl } : {}) };
 ---
 <!doctype html>
 <html lang={site.lang} dir="rtl">
@@ -60,12 +70,7 @@ const org = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 
     </div>
   </header>
   <main><slot /></main>
-  <footer class="site-footer">
-    <div class="wrap">
-      <p><b>{site.name}</b> — {site.tagline}. تماس: <a href={`tel:+98${site.contact.phone.slice(1)}`}>{site.contact.phoneDisplay}</a> · @{site.contact.handle}</p>
-      <p>محتوای راهنماها بر اساس اطلاعات سال {site.year} است؛ قبل از اقدام، سامانه رسمی را هم بررسی کنید.</p>
-    </div>
-  </footer>
+  <Footer />
   <BottomNav />
   <script is:inline>
     // رفتار اپ ثابت: بدون زوم با دو انگشت، دابل‌تپ یا Ctrl+چرخ ماوس

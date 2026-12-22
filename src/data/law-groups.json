@@ -1,0 +1,38 @@
+[
+  {
+    "key": "civil",
+    "title": "مدنی، قرارداد و خانواده",
+    "ti": "scale",
+    "tone": "indigo"
+  },
+  {
+    "key": "court",
+    "title": "دادگاه و دادرسی",
+    "ti": "gavel",
+    "tone": "blue"
+  },
+  {
+    "key": "criminal",
+    "title": "کیفری",
+    "ti": "shield-lock",
+    "tone": "red"
+  },
+  {
+    "key": "tax",
+    "title": "مالیات و کسب‌وکار",
+    "ti": "receipt-tax",
+    "tone": "amber"
+  },
+  {
+    "key": "checks",
+    "title": "چک و اسناد تجاری",
+    "ti": "file-dollar",
+    "tone": "teal"
+  },
+  {
+    "key": "insurance",
+    "title": "بیمه، خودرو و کار",
+    "ti": "shield-check",
+    "tone": "green"
+  }
+]

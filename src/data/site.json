@@ -1,7 +1,7 @@
 {
   "name": "کافی نت یار",
   "tagline": "راهنمای گام‌به‌گام خدمات دولتی، بانکی و آموزشی",
-  "description": "کافی نت یار: راهنمای تصویری و گام‌به‌گام انجام خدمات آنلاین مثل ثبت‌نام، مالیات، بیمه، قضایی، خودرو و پرینت، کپی و اسکن.",
+  "description": "کافی نت یار: راهنمای تصویری و گام‌به‌گام انجام کارهای اینترنتی مثل ثبت‌نام، مالیات، بیمه، قضایی، خودرو و بانکی. اگر وقت یا حوصله ندارید، کارتان را آنلاین (برای همه شهرها) یا حضوری (در بندرعباس) به ما بسپارید.",
   "lang": "fa",
   "year": "۱۴۰۵",
   "domain": {
@@ -15,20 +15,178 @@
     "phoneDisplay": "۰۹۱۷۲۰۷۹۲۴۵",
     "handle": "cafinetyar_admin",
     "messengers": [
-      { "id": "call", "label": "تماس مستقیم", "url": "tel:+989172079245", "enabled": true },
-      { "id": "telegram", "label": "تلگرام", "url": "https://t.me/cafinetyar_admin", "enabled": false },
-      { "id": "bale", "label": "بله", "url": "https://ble.ir/cafinetyar_admin", "enabled": false },
-      { "id": "rubika", "label": "روبیکا", "url": "https://rubika.ir/cafinetyar_admin", "enabled": false },
-      { "id": "eitaa", "label": "ایتا", "url": "https://eitaa.com/cafinetyar_admin", "enabled": false },
-      { "id": "shad", "label": "شاد", "url": "", "enabled": false },
-      { "id": "whatsapp", "label": "واتساپ", "url": "https://wa.me/989172079245", "enabled": true },
-      { "id": "instagram", "label": "اینستاگرام", "url": "https://instagram.com/cafinetyar_admin", "enabled": false }
-    ]
+      {
+        "id": "call",
+        "label": "تماس مستقیم",
+        "url": "tel:+989172079245",
+        "enabled": true
+      },
+      {
+        "id": "telegram",
+        "label": "تلگرام",
+        "url": "https://t.me/cafinetyar_admin",
+        "enabled": true
+      },
+      {
+        "id": "bale",
+        "label": "بله",
+        "url": "https://ble.ir/cafinetyar_admin",
+        "enabled": true
+      },
+      {
+        "id": "rubika",
+        "label": "روبیکا",
+        "url": "https://rubika.ir/cafinetyar_admin",
+        "enabled": true
+      },
+      {
+        "id": "eitaa",
+        "label": "ایتا",
+        "url": "https://eitaa.com/cafinetyar_admin",
+        "enabled": true
+      },
+      {
+        "id": "whatsapp",
+        "label": "واتساپ",
+        "url": "https://wa.me/989172079245",
+        "enabled": true
+      },
+      {
+        "id": "instagram",
+        "label": "اینستاگرام",
+        "url": "https://instagram.com/cafinetyar_admin",
+        "enabled": true
+      }
+    ],
+    "landline": "07691095331",
+    "landlineDisplay": "۰۷۶۹۱۰۹۵۳۳۱"
   },
   "nav": [
-    { "label": "خانه", "href": "/", "icon": "home" },
-    { "label": "خدمات", "href": "/guides/", "icon": "services" },
-    { "label": "دسته‌بندی", "href": "/categories/", "icon": "grid" },
-    { "label": "جستجو", "href": "/search/", "icon": "search" }
-  ]
+    {
+      "label": "خانه",
+      "href": "/",
+      "icon": "home"
+    },
+    {
+      "label": "خدمات",
+      "href": "/guides/",
+      "icon": "services"
+    },
+    {
+      "label": "دسته‌بندی",
+      "href": "/categories/",
+      "icon": "grid"
+    },
+    {
+      "label": "جستجو",
+      "href": "/search/",
+      "icon": "search"
+    }
+  ],
+  "service": {
+    "_help": "قانون کسب‌وکار: خدمات آنلاین برای همه شهرها؛ خدمات حضوری فقط در شهر زیر.",
+    "inPersonCity": "بندرعباس",
+    "inPersonProvince": "هرمزگان",
+    "remoteNationwide": true,
+    "remoteLine": "انجام آنلاین کار شما برای همه شهرهای ایران",
+    "inPersonLine": "خدمات حضوری فقط در بندرعباس",
+    "delivery": {
+      "name": "اسنپ‌پیک",
+      "line": "ارسال با اسنپ‌پیک در بندرعباس",
+      "text": "سفارش را پیام بدهید؛ چاپ و آماده‌سازی را ما انجام می‌دهیم و با اسنپ‌پیک تا درِ خانه یا محل کارتان می‌فرستیم. هزینه ارسال هنگام سفارش اعلام می‌شود."
+    }
+  },
+  "location": {
+    "_help": "آدرس و مختصات را کامل کنید تا نقشه و دکمه مسیریابی در فوتر و صفحه تماس نمایش داده شود. neshanUrl را از اپ نشان (اشتراک‌گذاری مکان) کپی کنید. mapImage اختیاری است: فایل را در public بگذارید مثل /map.webp",
+    "name": "دفتر کافی نت یار",
+    "city": "بندرعباس",
+    "province": "هرمزگان",
+    "address": "آزادشهر، خیابان سپاه، روبروی زمین ورزشی یاران شهسوار",
+    "postalCode": "",
+    "hours": "",
+    "lat": null,
+    "lng": null,
+    "neshanUrl": "",
+    "mapImage": ""
+  },
+  "trust": {
+    "_help": "از پنل نماد اعتماد الکترونیکی (enamad.ir) شناسه id و کد code را از لینک کد نماد بردارید: trustseal.enamad.ir/?id=ID&Code=CODE . تا پر نشود، چیزی نمایش داده نمی‌شود.",
+    "enamad": {
+      "id": "",
+      "code": ""
+    },
+    "other": []
+  },
+  "footer": {
+    "groups": [
+      {
+        "title": "خدمات پرکاربرد",
+        "links": [
+          {
+            "label": "مالیات",
+            "href": "/categories/tax/"
+          },
+          {
+            "label": "بیمه",
+            "href": "/categories/insurance/"
+          },
+          {
+            "label": "خدمات بانکی",
+            "href": "/categories/banking/"
+          },
+          {
+            "label": "پرینت، کپی و اسکن",
+            "href": "/categories/core/"
+          }
+        ]
+      },
+      {
+        "title": "مسیرهای سریع",
+        "links": [
+          {
+            "label": "همه خدمات",
+            "href": "/guides/"
+          },
+          {
+            "label": "مقاله‌های آموزشی",
+            "href": "/articles/"
+          },
+          {
+            "label": "قوانین کاربردی",
+            "href": "/laws/"
+          },
+          {
+            "label": "کافی‌نت بندرعباس",
+            "href": "/cafinet-bandarabbas/"
+          },
+          {
+            "label": "آدرس و تماس",
+            "href": "/bandarabbas/"
+          },
+          {
+            "label": "دسته‌بندی‌ها",
+            "href": "/categories/"
+          }
+        ]
+      }
+    ]
+  },
+  "quality": {
+    "_help": "hideDrafts=true یعنی راهنماهای 🔴 پیش‌نویس از سایت، جستجو، sitemap و API کنار گذاشته شوند. تا پایان بازنویسی false بماند. showBadges=false برچسب 🟢🟡🔴 را از صفحه‌ها برمی‌دارد.",
+    "hideDrafts": false,
+    "showBadges": true
+  },
+  "features": {
+    "_help": "کلید بخش‌های اختیاری. برای روشن/خاموش کردن از دستور «npm run features» استفاده کنید (فایل صفحه‌ها را هم جابه‌جا می‌کند). false = بخش از سایت، منو، فوتر، sitemap و llms حذف است.",
+    "laws": false,
+    "articles": false,
+    "printOffice": false
+  },
+  "showcase": {
+    "_help": "ویترین چرخشی صفحه اول. هر روز (به وقت تهران) انتخاب عوض می‌شود؛ با بیلد روزانه GitHub Actions.",
+    "enabled": true,
+    "guidesPerDay": 6,
+    "categoriesPerDay": 3,
+    "perCategory": 3
+  }
 }

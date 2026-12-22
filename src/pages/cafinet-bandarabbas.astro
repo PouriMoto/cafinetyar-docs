@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HubHero from '../components/HubHero.astro';
+import HelpCta from '../components/HelpCta.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Icon from '../components/Icon.astro';
+import { url, guideIcon, catBySlug, service, peyk, absUrl, fullAddress, addressMapHref, isPublished } from '../utils';
+const local = (await getCollection('guides', (g) => isPublished(g) && ['bandarabbas', 'both'].includes(g.data.delivery))).sort((a, b) => a.data.code.localeCompare(b.data.code));
+const names = local.map((g) => g.data.title.split('؛')[0]);
+const faq = [
+  { q: 'کافی‌نت در بندرعباس چه کارهایی انجام می‌دهد؟', a: `${names.slice(0, 8).join('، ')} و کارهای اینترنتی مثل ثبت‌نام و استعلام که می‌توانید حضوری به ما بسپارید.` },
+  { q: 'کافی‌نت یار کجای بندرعباس است؟', a: `آدرس: ${fullAddress}.` },
+  { q: 'پرینت را می‌توانم با اسنپ‌پیک بگیرم؟', a: `بله، در بندرعباس. ${peyk.text}` },
+  { q: 'برای ثبت‌نام و استعلام‌های اینترنتی هم حضوری کمک می‌کنید؟', a: 'بله. مدارک را بیاورید یا بفرستید و کار را با هم انجام می‌دهیم. برای شهرهای دیگر همین کار آنلاین انجام می‌شود.' },
+];
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'کافی‌نت بندرعباس', inLanguage: 'fa', about: { '@id': new URL(url('/#business'), Astro.site).href } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'خدمات حضوری کافی‌نت یار', itemListElement: local.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.data.title.split('؛')[0], url: absUrl(`/guides/${g.id}/`) })) },
+];
+---
+<Base title="کافی‌نت بندرعباس؛ پرینت، کپی، اسکن و ثبت‌نام" description="کافی‌نت یار در آزادشهر بندرعباس: پرینت، کپی، اسکن، لمینت، فنر زنی و انجام کارهای اینترنتی، حضوری یا با ارسال اسنپ‌پیک." jsonLd={jsonLd}>
+  <div class="wrap page">
+    <HubHero hub="cafinet" eyebrow="بندرعباس، آزادشهر" title="کافی‌نت بندرعباس" lead="پرینت، کپی، اسکن، لمینت و فنر زنی را حضوری انجام دهید یا فایل را پیام بدهید و با اسنپ‌پیک تحویل بگیرید. کارهای اینترنتی مثل ثبت‌نام و استعلام را هم با هم انجام می‌دهیم." />
+    <h2 class="mt">خدمات چاپ و کاغذی</h2>
+    <ul class="list">{local.map((g) => { const c = catBySlug[g.data.category]; return <li><ServiceCard href={url(`/guides/${g.id}/`)} quality={g.data.quality} title={g.data.title} code={g.data.code} icon={guideIcon(g.data.title, c?.ti ?? 'file-text')} tone={c?.tone ?? 'blue'} /></li>; })}</ul>
+    <h2 class="mt">کارهای اینترنتی را به ما بسپارید</h2>
+    <p class="muted-line">همه راهنماهای <a href={url('/guides/')}>بخش خدمات</a> را می‌توانید حضوری، همراه ما انجام دهید. پرمراجعه‌ترین‌ها: <a href={url('/categories/tax/')}>مالیات</a>، <a href={url('/categories/banking/')}>بانکی</a>، <a href={url('/categories/insurance/')}>بیمه</a>، <a href={url('/categories/judiciary/')}>قضایی</a>.</p>
+    <p class="muted-line">آدرس: <a href={addressMapHref} target="_blank" rel="noopener">{fullAddress}</a> · <a href={url('/bandarabbas/')}>تماس و مسیریابی</a></p>
+    <HelpCta delivery="both" peykOn={true} title="کافی‌نت بندرعباس" />
+    <section class="guide-faq"><h2>سؤال‌های متداول</h2><div class="faq">{faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+  </div>
+</Base>

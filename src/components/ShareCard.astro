@@ -1,22 +1,27 @@
 ---
-// کارت اشتراک (استوری ۱۰۸۰×۱۹۲۰ و مربع ۱۰۸۰×۱۰۸۰) — کاملاً سمت مرورگر با canvas
+// کارت اشتراک به سبک زومیت: تصویر شاخص بالا، عنوان زیر آن، لوگو و آدرس سایت پایین. کاملاً سمت مرورگر با canvas.
+// فرمت‌ها: پست مربع (۱۰۸۰×۱۰۸۰) و استوری (۱۰۸۰×۱۹۲۰). اگر مقاله cover نداشته باشد، کاور رنگی هم‌رنگ دسته با آیکن ساخته می‌شود.
 import fontUrl from '../assets/fonts/Estedad_wght_kshd_.woff2?url';
 import logo from '../assets/logo.webp';
-import girl from '../assets/characters/girl-sunday.webp';
-import boy from '../assets/characters/boy-saturday.webp';
+import girl from '../assets/characters/girl-square.webp';
+import tabler from '@iconify-json/tabler/icons.json';
 import site from '../data/site.json';
-interface Props { title: string; description?: string; pageUrl: string; category?: string; code?: string }
-const { title, description = '', pageUrl, category = '', code = '' } = Astro.props;
-const data = { title, description, pageUrl, category, code, font: fontUrl, logo: logo.src, girl: girl.src, boy: boy.src, phone: site.contact.phoneDisplay, handle: site.contact.handle, year: site.year, brand: site.name };
+interface Props { title: string; description?: string; pageUrl: string; category?: string; code?: string; cover?: string; icon?: string; hue?: string; delivery?: string }
+const { title, description = '', pageUrl, category = '', code = '', cover = '', icon = 'file-text', hue = 'blue', delivery = 'remote' } = Astro.props;
+const HUE: Record<string, number> = { blue: 221, indigo: 243, violet: 268, pink: 330, red: 4, orange: 24, amber: 40, lime: 88, green: 150, teal: 174, cyan: 194 };
+const body = (tabler.icons as Record<string, { body: string }>)[icon]?.body ?? '';
+const tag = delivery === 'bandarabbas' ? 'حضوری · بندرعباس' : delivery === 'both' ? 'آنلاین + حضوری بندرعباس' : 'آنلاین · همه شهرها';
+const data = { title, description, pageUrl, category, code, cover, iconSvg: body, hue: HUE[hue] ?? 221, tag, font: fontUrl, logo: logo.src, girl: girl.src, brand: site.name, year: site.year };
 ---
+
 <button class="btn ghost share-open" type="button" data-share={JSON.stringify(data)}>🖼️ کارت اشتراک</button>
 <dialog class="share-dialog" aria-label="کارت اشتراک">
   <div class="share-box">
     <div class="share-tabs" role="tablist">
-      <button type="button" data-fmt="story" class="on">استوری</button>
-      <button type="button" data-fmt="square">مربع</button>
+      <button type="button" data-fmt="square" class="on">پست مربع</button>
+      <button type="button" data-fmt="story">استوری</button>
     </div>
-    <canvas class="share-canvas" width="1080" height="1920"></canvas>
+    <canvas class="share-canvas" width="1080" height="1080"></canvas>
     <div class="cta-row">
       <button type="button" class="btn share-dl">دانلود تصویر</button>
       <button type="button" class="btn gold share-native">اشتراک‌گذاری</button>
@@ -31,7 +36,7 @@ const data = { title, description, pageUrl, category, code, font: fontUrl, logo:
   .share-tabs{display:flex;gap:8px;margin-bottom:10px}
   .share-tabs button{flex:1;font:inherit;padding:8px;border-radius:99px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer}
   .share-tabs button.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
-  .share-canvas{width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:14px;background:#0a3fc4;display:block;margin:0 auto}
+  .share-canvas{width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:14px;background:#f2f5fd;display:block;margin:0 auto}
 </style>
 <script>
   const FONT = 'ShareEstedad';
@@ -55,70 +60,83 @@ const data = { title, description, pageUrl, category, code, font: fontUrl, logo:
     const ctx = canvas.getContext('2d')!;
     const font = new FontFace(FONT, `url(${d.font})`, { weight: '100 900' });
     await font.load(); document.fonts.add(font);
-    const [logo, char] = await Promise.all([loadImg(d.logo), loadImg(fmt === 'story' ? d.girl : d.boy)]);
+    const imgs = await Promise.all([loadImg(d.logo), d.cover ? loadImg(d.cover).catch(() => null) : Promise.resolve(null), loadImg(d.girl)]);
+    const [logo, cover] = imgs as [HTMLImageElement, HTMLImageElement | null, HTMLImageElement];
     ctx.direction = 'rtl'; ctx.textAlign = 'right';
 
-    // پس‌زمینه
-    const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#0a3fc4'); g.addColorStop(1, '#06206b');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(245,179,1,.18)'; ctx.beginPath(); ctx.arc(W - 80, 140, 260, 0, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); ctx.arc(120, H - 200, 320, 0, 7); ctx.fill();
+    // پس‌زمینه کارت
+    ctx.fillStyle = '#f2f5fd'; ctx.fillRect(0, 0, W, H);
+    const m = 44;                                   // حاشیه بیرونی
+    const cardX = m, cardY = m, cardW = W - m * 2, cardH = H - m * 2;
+    ctx.save(); ctx.shadowColor = 'rgba(10,63,196,.18)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+    rr(ctx, cardX, cardY, cardW, cardH, 56); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
 
-    const pad = 80, top = fmt === 'story' ? 150 : 70;
-    // لوگو + نام
-    const lh = fmt === 'story' ? 110 : 90, lw = logo.width * (lh / logo.height);
-    rr(ctx, W - pad - lw - 16, top - 10, lw + 32, lh + 20, 24); ctx.fillStyle = '#fff'; ctx.fill();
-    ctx.drawImage(logo, W - pad - lw - 0, top, lw, lh);
-    ctx.fillStyle = '#fff'; ctx.font = `800 52px ${FONT}`;
-    ctx.fillText(d.brand, W - pad - lw - 40, top + lh / 2 + 18);
-
-    // کارت سفید
-    const cardY = top + lh + (fmt === 'story' ? 90 : 50);
-    const cardH = fmt === 'story' ? 640 : H - cardY - 190;
-    rr(ctx, pad, cardY, W - pad * 2, cardH, 48); ctx.fillStyle = '#fff'; ctx.fill();
-    // برچسب
-    ctx.font = `700 34px ${FONT}`;
-    const tag = `راهنمای گام‌به‌گام ${d.year}` + (d.category ? ` · ${d.category}` : '');
-    const tw = ctx.measureText(tag).width + 48;
-    rr(ctx, W - pad - 40 - tw, cardY + 40, tw, 62, 31); ctx.fillStyle = '#fff4d1'; ctx.fill();
-    ctx.fillStyle = '#8a5a00'; ctx.fillText(tag, W - pad - 40 - 24, cardY + 82);
-    // عنوان
-    const tSize = fmt === 'story' ? 84 : 72;
-    ctx.fillStyle = '#0e1a3b'; ctx.font = `800 ${tSize}px ${FONT}`;
-    const tl = wrap(ctx, d.title, W - pad * 2 - 80, 3);
-    let y = cardY + 190;
-    for (const l of tl) { ctx.fillText(l, W - pad - 40, y); y += tSize * 1.4; }
-    // توضیح
-    ctx.fillStyle = '#5a6684'; ctx.font = `500 ${fmt === 'story' ? 42 : 36}px ${FONT}`;
-    const dl = wrap(ctx, d.description, W - pad * 2 - 80, fmt === 'story' ? 6 : 3);
-    y += 10;
-    for (const l of dl) { ctx.fillText(l, W - pad - 40, y); y += (fmt === 'story' ? 42 : 36) * 1.7; }
-
-    // شخصیت (فقط استوری، پایین)
-    if (fmt === 'story') {
-      const ch = 640, cw = char.width * (ch / char.height), cx = pad, cy = cardY + cardH + 50;
-      ctx.save(); rr(ctx, cx, cy, cw, ch, 40); ctx.clip(); ctx.drawImage(char, cx, cy, cw, ch); ctx.restore();
-      ctx.lineWidth = 8; ctx.strokeStyle = '#f5b301'; rr(ctx, cx, cy, cw, ch, 40); ctx.stroke();
+    // تصویر شاخص (بالا)
+    const picH = fmt === 'story' ? 920 : 560;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, picH, [56, 56, 0, 0]); ctx.clip();
+    if (cover) {
+      const sc = Math.max(cardW / cover.width, picH / cover.height);
+      const w = cover.width * sc, h = cover.height * sc;
+      ctx.drawImage(cover, cardX + (cardW - w) / 2, cardY + (picH - h) / 2, w, h);
+    } else {
+      const g = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + picH);
+      g.addColorStop(0, `hsl(${d.hue} 75% 38%)`); g.addColorStop(1, `hsl(${d.hue} 80% 58%)`);
+      ctx.fillStyle = g; ctx.fillRect(cardX, cardY, cardW, picH);
+      ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.beginPath(); ctx.arc(cardX + cardW - 80, cardY + 80, 300, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.arc(cardX + 120, cardY + picH, 280, 0, 7); ctx.fill();
+      // آیکن دسته (SVG Tabler)
+      if (d.iconSvg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 24 24" color="#fff" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${d.iconSvg}</svg>`;
+        const ic = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)).catch(() => null);
+        if (ic) ctx.drawImage(ic, cardX + (cardW - 360) / 2, cardY + (picH - 360) / 2 - 20, 360, 360);
+      }
     }
-    // پایین: دکمه تماس
-    const by = H - (fmt === 'story' ? 330 : 170);
-    rr(ctx, fmt === 'story' ? W - pad - 560 : pad, by, fmt === 'story' ? 560 : W - pad * 2, 120, 60); ctx.fillStyle = '#f5b301'; ctx.fill();
-    ctx.fillStyle = '#1b1500'; ctx.textAlign = 'center'; ctx.font = `800 46px ${FONT}`;
-    ctx.fillText(`تماس: ${d.phone}`, fmt === 'story' ? W - pad - 280 : W / 2, by + 78);
-    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `500 28px ${FONT}`;
-    const host = new URL(d.pageUrl).host + (fmt === 'story' ? '' : '');
-    ctx.direction = 'ltr';
-    ctx.fillText(host, W / 2, H - (fmt === 'story' ? 70 : 38));
-    ctx.direction = 'rtl';
-    ctx.textAlign = 'right';
+    ctx.restore();
+
+    // برچسب‌ها روی تصویر
+    ctx.font = `700 34px ${FONT}`;
+    const chip = (text: string, x: number, y: number, bg: string, fg: string) => {
+      const tw = ctx.measureText(text).width + 52;
+      rr(ctx, x - tw, y, tw, 64, 32); ctx.fillStyle = bg; ctx.fill();
+      ctx.fillStyle = fg; ctx.textAlign = 'right'; ctx.fillText(text, x - 26, y + 44); return tw;
+    };
+    const cx = cardX + cardW - 36;
+    const w1 = chip(d.category || 'راهنمای گام‌به‌گام', cx, cardY + 36, '#ffffff', '#0a3fc4');
+    chip(d.tag, cx - w1 - 12, cardY + 36, '#f5b301', '#1b1500');
+
+    // عنوان
+    const pad = 64, tx = cardX + cardW - pad, tw = cardW - pad * 2;
+    let y = cardY + picH + (fmt === 'story' ? 110 : 90);
+    const tSize = fmt === 'story' ? 86 : 70;
+    ctx.fillStyle = '#0e1a3b'; ctx.font = `800 ${tSize}px ${FONT}`; ctx.textAlign = 'right';
+    const tl = wrap(ctx, d.title, tw, fmt === 'story' ? 4 : 3);
+    for (const l of tl) { ctx.fillText(l, tx, y); y += tSize * 1.4; }
+    // خلاصه
+    if (fmt === 'story' && d.description) {
+      ctx.fillStyle = '#5a6684'; ctx.font = `500 42px ${FONT}`;
+      y += 10;
+      for (const l of wrap(ctx, d.description, tw, 5)) { ctx.fillText(l, tx, y); y += 42 * 1.75; }
+    }
+
+    // نوار پایین: لوگو + نام سایت + دامنه
+    const barH = fmt === 'story' ? 190 : 150, barY = cardY + cardH - barH;
+    ctx.fillStyle = '#e4ebff'; ctx.fillRect(cardX, barY, cardW, 3);
+    const lh = fmt === 'story' ? 110 : 92, lw = logo.width * (lh / logo.height);
+    ctx.drawImage(logo, cardX + cardW - pad - lw, barY + (barH - lh) / 2, lw, lh);
+    ctx.fillStyle = '#0e1a3b'; ctx.font = `800 ${fmt === 'story' ? 52 : 46}px ${FONT}`; ctx.textAlign = 'right';
+    ctx.fillText(d.brand, cardX + cardW - pad - lw - 24, barY + barH / 2 + (fmt === 'story' ? 4 : 2));
+    ctx.fillStyle = '#5a6684'; ctx.font = `500 ${fmt === 'story' ? 32 : 28}px ${FONT}`;
+    ctx.fillText(`راهنمای ${d.year}`, cardX + cardW - pad - lw - 24, barY + barH / 2 + (fmt === 'story' ? 54 : 46));
+    ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.fillStyle = '#0a3fc4'; ctx.font = `700 ${fmt === 'story' ? 40 : 34}px ${FONT}`;
+    ctx.fillText(new URL(d.pageUrl).host, cardX + pad, barY + barH / 2 + 12);
+    ctx.direction = 'rtl'; ctx.textAlign = 'right';
   }
 
   document.querySelectorAll<HTMLButtonElement>('.share-open').forEach((btn) => {
     const dlg = btn.nextElementSibling as HTMLDialogElement;
     const canvas = dlg.querySelector('canvas')!;
     const d = JSON.parse(btn.dataset.share!);
-    let fmt: 'story' | 'square' = 'story';
+    let fmt: 'story' | 'square' = 'square';
     const render = () => draw(canvas, d, fmt).catch((e) => console.error('share-card', e));
     btn.addEventListener('click', () => { dlg.showModal(); render(); });
     dlg.querySelector('.share-close')!.addEventListener('click', () => dlg.close());

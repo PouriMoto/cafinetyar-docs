@@ -1,27 +1,14 @@
 import { getCollection } from 'astro:content';
 import cats from './data/categories.json';
 import site from './data/site.json';
-import { absUrl } from './utils';
+import { absUrl, isPublished, aparatEmbed } from './utils';
 
 export const publishedGuides = async () =>
-  (await getCollection('guides', (g) => !g.data.draft)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+  (await getCollection('guides', (g) => isPublished(g))).sort((a, b) => a.data.code.localeCompare(b.data.code));
 
 const plain = (s: string) => s.replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
 
-/** مراحل یک راهنما (برای HowTo): خط‌های شماره‌دار و بلوک‌های :::step زیر عنوان «مراحل» */
-export function stepsOf(body = ''): string[] {
-  const out: string[] = [];
-  let inSteps = false;
-  for (const line of body.split('\n')) {
-    if (/^##\s/.test(line)) inSteps = /مراحل/.test(line);
-    if (!inSteps) continue;
-    const num = line.match(/^\d+\.\s+(.*)$/);
-    const step = line.match(/^:{3,4}step\[(.*)\]\s*$/);
-    if (num) out.push(plain(num[1]).slice(0, 160));
-    else if (step) out.push(plain(step[1]));
-  }
-  return out;
-}
+export { stepsOf } from './lib-steps.mjs';
 
 /** Markdown تمیز برای llms-full.txt (callout ها ساده می‌شوند) */
 export function cleanMd(body = ''): string {
@@ -42,3 +29,15 @@ export function howToLd(title: string, description: string, steps: string[], pag
 
 export const text = (body: string) => new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 export { cats, site, absUrl };
+
+/** VideoObject برای ویدیوی راهنما. گوگل پوستر (thumbnailUrl) می‌خواهد؛ بدون پوستر چیزی برنمی‌گرداند. */
+export function videoLd(v: any, fallbackDesc: string, pageUrl: string, posterAbs?: string, mp4Abs?: string) {
+  if (!v || !posterAbs) return null;
+  const o: Record<string, unknown> = {
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.description ?? fallbackDesc,
+    thumbnailUrl: [posterAbs], uploadDate: v.uploaded, inLanguage: 'fa', mainEntityOfPage: pageUrl,
+  };
+  if (v.duration) o.duration = v.duration;
+  if (v.provider === 'aparat') o.embedUrl = aparatEmbed(v.id); else if (mp4Abs) o.contentUrl = mp4Abs;
+  return o;
+}

@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import HubHero from '../components/HubHero.astro';
+import HelpCta from '../components/HelpCta.astro';
+import { url } from '../utils';
+---
+<Base title="چاپ و دفتر فنی" description="خدمات چاپ تخصصی و دفتر فنی کافی نت یار؛ به‌زودی." noindex={true}>
+  <div class="wrap page">
+    <HubHero hub="print-office" eyebrow="به‌زودی" title="چاپ و دفتر فنی" lead="فهرست خدمات این بخش در حال آماده‌سازی است. تا آن موقع برای سفارش یا پرسش، مستقیم پیام بدهید یا تماس بگیرید." />
+    <HelpCta delivery="both" title="چاپ و دفتر فنی" />
+    <p class="muted-line"><a href={url('/cafinet-bandarabbas/')}>خدمات چاپ ساده و کپی و اسکن در کافی‌نت بندرعباس</a></p>
+  </div>
+</Base>

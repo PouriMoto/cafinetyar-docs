@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import HubHero from '../../components/HubHero.astro';
+import cats from '../../data/categories.json';
+import { url } from '../../utils';
+const all = (await getCollection('articles', (a) => !a.data.draft)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+const topics = cats.filter((c) => all.some((a) => a.data.topic === c.slug));
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'مقاله‌های آموزشی', inLanguage: 'fa',
+  hasPart: all.map((a) => ({ '@type': 'Article', name: a.data.title, url: new URL(url(`/articles/${a.id}/`), Astro.site).href })) }];
+---
+<Base title="مقاله‌های آموزشی؛ از صفر تا فهمیدن" description="مقاله‌های ساده و کاربردی درباره مالیات، چک، دادگاه، ملک، بیمه و بیشتر؛ برای کسی که تازه شروع کرده و می‌خواهد درست بفهمد." jsonLd={jsonLd}>
+  <div class="wrap page">
+    <HubHero hub="articles" eyebrow={`${all.length} مقاله`} title="مقاله‌های آموزشی" lead="اینجا می‌فهمید یک کار یا قانون یعنی چه. برای انجام خود کار، به بخش خدمات بروید." />
+    {topics.map((c) => (
+      <section class="block">
+        <div class="sec-head"><h2>{c.title}</h2></div>
+        <div class="agrid">{all.filter((a) => a.data.topic === c.slug).map((a) => (
+          <ArticleCard href={url(`/articles/${a.id}/`)} title={a.data.title} description={a.data.description} level={a.data.level} minutes={a.data.readingMinutes} tone={c.tone} icon={c.ti} />
+        ))}</div>
+      </section>
+    ))}
+  </div>
+</Base>

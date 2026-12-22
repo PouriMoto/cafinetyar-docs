@@ -1,20 +1,34 @@
 ---
 import Icon from './Icon.astro';
+import SocialIcon from './SocialIcon.astro';
 import site from '../data/site.json';
-import { url, enabledMessengers } from '../utils';
+import { url, enabledMessengers, landlineHref, addressMapHref, telHref } from '../utils';
 const path = Astro.url.pathname.replace(url('/'), '/');
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
-const call = site.contact.messengers.find((m) => m.id === 'call');
+const m = (id: string) => enabledMessengers.find((x) => x.id === id);
+// کارت‌های «سایر»: رنگ ملایم هر کارت با کلاس tone-*
+const cards: { id: string; label: string; sub?: string; href: string; tone: string; ext?: boolean; icon?: string }[] = [
+  { id: 'call', label: 'تماس', sub: site.contact.phoneDisplay, href: telHref, tone: 'blue' },
+  { id: 'landline', label: 'تلفن ثابت', sub: site.contact.landlineDisplay, href: landlineHref, tone: 'indigo' },
+  ...(['whatsapp', 'telegram', 'bale', 'eitaa', 'rubika', 'instagram'] as const).flatMap((id, i) => {
+    const x = m(id); if (!x) return [];
+    return [{ id, label: x.label, href: x.url, ext: true, tone: ['green', 'cyan', 'teal', 'orange', 'pink', 'violet'][i] }];
+  }),
+  { id: 'map', label: 'مسیریابی', sub: 'آدرس دفتر', href: addressMapHref, tone: 'amber', ext: true, icon: 'route' },
+  { id: 'local', label: 'حضوری بندرعباس', sub: 'اسنپ‌پیک', href: url('/bandarabbas/'), tone: 'red', icon: 'truck-delivery' },
+  { id: 'about', label: 'درباره ما', href: url('/about/'), tone: 'lime', icon: 'info-circle' },
+];
 ---
 <div class="sheet-backdrop" data-sheet-close></div>
-<section class="sheet" id="more-sheet" aria-label="سایر">
-  <h3>ارتباط با ما</h3>
-  <div class="sheet-grid">
-    {call && <a href={call.url}><Icon name="phone" class="" /> تماس مستقیم<small>{site.contact.phoneDisplay}</small></a>}
-    {enabledMessengers.filter((m) => m.id !== 'call').map((m) => (
-      <a href={m.url} target="_blank" rel="noopener"><Icon name="chat" /> {m.label}<small>@{site.contact.handle}</small></a>
+<section class="sheet" id="more-sheet" aria-label="سایر" role="dialog" aria-modal="false">
+  <span class="sheet-grip" aria-hidden="true"></span>
+  <div class="sheet-cards">
+    {cards.map((c) => (
+      <a class={`scard tone tone-${c.tone}`} href={c.href} target={c.ext ? '_blank' : undefined} rel={c.ext ? 'noopener' : undefined}>
+        <span class="sc-ic">{c.icon ? <Icon name={c.icon} /> : <SocialIcon id={c.id} label={c.label} />}</span>
+        <b>{c.label}</b>{c.sub && <small>{c.sub}</small>}
+      </a>
     ))}
-    <a href={url('/about/')}><Icon name="info" /> درباره ما<small>معرفی کافی نت یار</small></a>
   </div>
 </section>
 <nav class="bottom-nav" aria-label="ناوبری اصلی">

@@ -1,3 +1,4 @@
+import { features } from '../features';
 import { publishedGuides, cats, site, absUrl, text } from '../lib-seo';
 
 export async function GET() {
@@ -7,7 +8,16 @@ export async function GET() {
     '',
     `> ${site.description}`,
     '',
-    `راهنمای گام‌به‌گام خدمات دولتی، بانکی، بیمه، مالیات، قضایی و آموزشی (سال ${site.year}). قیمت خدمات در سایت نیست. تماس: ${site.contact.phoneDisplay} (@${site.contact.handle}).`,
+    `راهنمای گام‌به‌گام خدمات دولتی، بانکی، بیمه، مالیات، قضایی و آموزشی (سال ${site.year}). قیمت خدمات در سایت نیست. ${site.service.remoteLine}؛ ${site.service.inPersonLine}. تماس: ${site.contact.phoneDisplay} (@${site.contact.handle}).`,
+    '',
+    '## خدمات حضوری و آدرس (سئوی محلی)',
+    `- آدرس: ${site.location.city}، ${site.location.address}`,
+    `- تلفن همراه: ${site.contact.phoneDisplay} · تلفن ثابت: ${site.contact.landlineDisplay}`,
+    `- ${site.service.inPersonLine}؛ ${site.service.remoteLine}؛ ${site.service.delivery.line}`,
+    `- [صفحه خدمات حضوری بندرعباس](${absUrl('/bandarabbas/')})`,
+    ...(features.laws ? [`- [قوانین کاربردی (کدگذاری‌شده LAW-...)](${absUrl('/laws/')})`] : []),
+    ...(features.articles ? [`- [مقاله‌های آموزشی](${absUrl('/articles/')})`] : []),
+    `- [کافی‌نت بندرعباس](${absUrl('/cafinet-bandarabbas/')})`,
     '',
     '## منابع ماشین‌خوان',
     `- [متن کامل همه راهنماها](${absUrl('/llms-full.txt')}): همه راهنماها در یک فایل Markdown`,

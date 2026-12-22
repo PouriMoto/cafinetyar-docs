@@ -2,24 +2,35 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import cats from '../../data/categories.json';
-import { stepsOf, howToLd } from '../../lib-seo';
+import { stepsOf, howToLd, videoLd } from '../../lib-seo';
+import GuideVideo from '../../components/GuideVideo.astro';
+import QualityBadge from '../../components/QualityBadge.astro';
 import ShareCard from '../../components/ShareCard.astro';
+import Attachments from '../../components/Attachments.astro';
 import GuideCover from '../../components/GuideCover.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
-import { url, guideIcon } from '../../utils';
+import GuideFaq from '../../components/GuideFaq.astro';
+import HelpCta from '../../components/HelpCta.astro';
+import RelatedMore from '../../components/RelatedMore.astro';
+import GuideAbout from '../../components/GuideAbout.astro';
+import LawsBox from '../../components/LawsBox.astro';
+import Icon from '../../components/Icon.astro';
+import site from '../../data/site.json';
+import { url, guideIcon, DELIVERY, isPublished, showQualityBadges, mp4Url } from '../../utils';
 export async function getStaticPaths() {
-  const all = await getCollection('guides', (g) => !g.data.draft);
+  const all = await getCollection('guides', (g) => isPublished(g));
   return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
-const allGuides = await getCollection('guides', (g) => !g.data.draft);
+const allGuides = await getCollection('guides', (g) => isPublished(g));
 const related = d.related.map((c) => allGuides.find((g) => g.data.code === c)).filter(Boolean);
 const cat = cats.find((c) => c.slug === d.category);
 const gIcon = guideIcon(d.title, cat?.ti ?? 'file-text');
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description ?? d.title, inLanguage: 'fa', dateModified: d.updated },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description ?? d.title, inLanguage: 'fa', dateModified: d.updated,
+    author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'خانه', item: new URL(url('/'), Astro.site).href },
     { '@type': 'ListItem', position: 2, name: cat?.title ?? d.category, item: new URL(url(`/categories/${d.category}/`), Astro.site).href },
@@ -28,25 +39,44 @@ const jsonLd = [
 const pageUrl = new URL(url(`/guides/${entry.id}/`), Astro.site).href;
 const howTo = howToLd(d.title, d.description ?? d.title, stepsOf(entry.body), pageUrl);
 if (howTo) jsonLd.push(howTo);
+const posterAbs = d.video?.poster ? new URL(d.video.poster.src, Astro.site).href : undefined;
+const vLd = d.video ? videoLd(d.video, d.description ?? d.title, pageUrl, posterAbs, d.video.src ? new URL(mp4Url(d.video.src), Astro.site).href : undefined) : null;
+if (vLd) jsonLd.push(vLd);
+if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 ---
-<Base title={d.title} description={d.description ?? `راهنمای گام‌به‌گام ${d.title} با مدارک لازم، مراحل و نکات مهم.`} type="article" image={d.cover?.src} jsonLd={jsonLd}>
+<Base title={d.seoTitle ?? d.title} description={d.description ?? `راهنمای گام‌به‌گام ${d.title} با مدارک لازم، مراحل و نکات مهم.`} type="article" image={d.cover?.src} jsonLd={jsonLd}>
   <article class="wrap guide">
     <nav class="crumbs"><a href={url('/')}>خانه</a>›<a href={url(`/categories/${d.category}/`)}>{cat?.title ?? d.category}</a>›<span>{d.title}</span></nav>
     <h1>{d.title}</h1>
     <div class="meta">
       <span class="chip">کد: {d.code}</span>
-      {d.portal && <span class="chip">سامانه: {d.portal}</span>}
+      {d.portal && !['General', 'عمومی'].includes(d.portal) && <span class="chip">سامانه: {d.portal}</span>}
       {d.difficulty && <span class="chip">سختی: {d.difficulty}</span>}
+      {d.timeNeeded && <span class="chip">زمان: {d.timeNeeded}</span>}
+      <span class="chip delivery">{DELIVERY[d.delivery].badge}</span>
+      <QualityBadge quality={d.quality} />
       {d.updated && <span class="chip">به‌روزرسانی: {d.updated}</span>}
     </div>
-    <div class="cta-row" style="margin:0 0 14px"><ShareCard title={d.title} description={(d.description ?? '').slice(0, 150)} pageUrl={new URL(url(`/guides/${entry.id}/`), Astro.site).href} category={cat?.title} code={d.code} /></div>
-    <GuideCover cover={d.cover} alt={d.coverAlt ?? d.title} title={d.title} catTitle={cat?.title} code={d.code} icon={gIcon} tone={cat?.tone ?? 'blue'} />
+    {d.quickAnswer && (
+      <div class="quick-answer" role="note"><b><Icon name="bolt" />پاسخ کوتاه</b><p>{d.quickAnswer}</p></div>
+    )}
+    <div class="cta-row" style="margin:0 0 14px"><ShareCard title={d.title.split('؛')[0]} description={(d.quickAnswer ?? d.description ?? '').slice(0, 150)} pageUrl={new URL(url(`/guides/${entry.id}/`), Astro.site).href} category={cat?.title} code={d.code} cover={d.cover?.src} icon={gIcon} hue={cat?.tone ?? 'blue'} delivery={d.delivery} /></div>
+    {showQualityBadges && d.quality === 'draft' && (
+      <aside class="callout callout-warning" role="note"><p class="callout-title">🔴 این راهنما هنوز بازبینی نشده</p><p>پیش از انجام کار، مراحل را با سامانه یا منبع رسمی تطبیق دهید. اگر مطمئن نیستید، به ما پیام بدهید.</p></aside>
+    )}
+    {d.video ? <GuideVideo video={d.video} /> : <GuideCover cover={d.cover} alt={d.coverAlt ?? d.title} title={d.title} catTitle={cat?.title} code={d.code} icon={gIcon} tone={cat?.tone ?? 'blue'} />}
     <div class="prose"><Content /></div>
+    <LawsBox code={d.code} laws={d.laws} />
+    <GuideAbout code={d.code} title={d.title} category={d.category} portal={d.portal} timeNeeded={d.timeNeeded} delivery={d.delivery} />
+    <GuideFaq items={d.faq} />
+    <HelpCta delivery={d.delivery} title={d.title.split('؛')[0]} peykOn={d.peyk} />
     {related.length > 0 && (
       <section class="related"><h2>خدمات مرتبط</h2>
-        <ul class="list">{related.map((g) => <li><ServiceCard href={url(`/guides/${g!.id}/`)} title={g!.data.title} code={g!.data.code} icon={guideIcon(g!.data.title, cat?.ti ?? 'file-text')} tone={cat?.tone ?? 'blue'} /></li>)}</ul>
+        <ul class="list">{related.map((g) => <li><ServiceCard href={url(`/guides/${g!.id}/`)} quality={g!.data.quality} title={g!.data.title} code={g!.data.code} icon={guideIcon(g!.data.title, cat?.ti ?? 'file-text')} tone={cat?.tone ?? 'blue'} /></li>)}</ul>
       </section>
     )}
+    <RelatedMore code={d.code} category={d.category} skip={d.related} />
+    <Attachments code={d.code} />
   </article>
   <script>
     // نمودارهای Mermaid فقط وقتی لازم باشد بارگذاری می‌شوند

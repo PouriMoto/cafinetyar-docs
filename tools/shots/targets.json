@@ -1,0 +1,1339 @@
+{
+  "_help": "فهرست صفحه‌های عمومی سامانه‌ها برای عکس خودکار (نشست ۱۹D). هر راهنما یک کد دارد و هر مرحله یک آدرس. فقط صفحه‌هایی که بدون ورود (لاگین/کپچا/پیامک) باز می‌شوند. توضیح کامل: docs/session-19d-guide.md",
+  "viewport": {
+    "width": 1280,
+    "height": 760
+  },
+  "guides": {
+    "BUS-005": {
+      "auto": true,
+      "enabled": true,
+      "_title": "کد اقتصادی",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 2: برای شخص حقیقی: ورود به my.tax.gov.ir (یا e3.tax.gov.ir برای پیش‌ثبت‌ن",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "BUS-008": {
+      "auto": true,
+      "enabled": true,
+      "_title": "جواز کسب",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://mojavez.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به mojavez.ir، انتخاب گزینه ورود (حقیقی یا حقوقی).",
+          "waitFor": "body"
+        },
+        {
+          "n": 5,
+          "url": "https://panjarevahed.iranianasnaf.ir",
+          "alt": "نمایی از سامانه در مرحله 5: با کد رهگیری، ورود به panjarevahed.iranianasnaf.ir (یا سامانه تخصصی مر",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "BUS-011": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت درخواست مجوز در درگاه ملی مجوزها",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://mojavez.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به mojavez.ir و ثبت‌نام/ورود با کد ملی و شماره موبایل (یا از طریق",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "BUS-012": {
+      "auto": true,
+      "enabled": true,
+      "_title": "پیگیری وضعیت درخواست مجوز",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://mojavez.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به mojavez.ir با حساب کاربری مشتری.",
+          "waitFor": "body"
+        },
+        {
+          "n": 4,
+          "url": "https://mojavez.ir",
+          "alt": "نمایی از سامانه در مرحله 4: اگر درخواست به سامانه نهاد صادرکننده ارجاع شده، وضعیت دقیق‌تر ممکن است",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "BUS-014": {
+      "auto": true,
+      "enabled": true,
+      "_title": "بارگذاری مدارک مجوز کسب‌وکار",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://mojavez.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به mojavez.ir و پیدا کردن درخواست موردنظر در پروفایل کاربری.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "BUS-016": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تمدید مجوز کسب‌وکار",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://mojavez.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به mojavez.ir با حساب کاربری مشتری.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "BUS-017": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت و اصلاح نشانی محل فعالیت",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://mojavez.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به mojavez.ir با حساب کاربری مشتری.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "BUS-020": {
+      "auto": true,
+      "enabled": true,
+      "_title": "درخواست گواهی ماده ۱۸۶ مالیات مستقیم",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.tax.gov.ir با احراز هویت مشتری.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "BUS-031": {
+      "auto": true,
+      "enabled": true,
+      "_title": "دریافت توکن امضای دیجیتال شرکتی",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 2: راهنمایی کن مشتری از طریق my.tax.gov.ir یا سامانه ثبت شرکت‌ها (irsherk",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REG-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تعویض کارت ملی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://ncr.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به ncr.ir (یا از طریق sabteahval.ir بخش «ثبت‌نام کارت ملی هوشمند»",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REG-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "پیگیری کارت ملی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://ncr.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به ncr.ir و انتخاب «پیگیری کارت ملی هوشمند».",
+          "waitFor": "body"
+        },
+        {
+          "n": 5,
+          "url": "https://ncr.ir",
+          "alt": "نمایی از سامانه در مرحله 5: ورود به ncr.ir و انتخاب «پیگیری با کد رهگیری ثبت‌نام».",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REG-003": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت درخواست شناسنامه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sabteahval.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sabteahval.ir و انتخاب بخش «خدمات الکترونیکی».",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REG-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تعویض شناسنامه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sabteahval.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sabteahval.ir و انتخاب بخش خدمات الکترونیکی.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REG-006": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت ولادت",
+      "steps": [
+        {
+          "n": 4,
+          "url": "https://sabteahval.ir",
+          "alt": "نمایی از سامانه در مرحله 4: اگر خانواده فقط نیاز به راهنمایی آنلاین کلی دارد، می‌توانی وارد sabtea",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REG-008": {
+      "auto": true,
+      "enabled": true,
+      "_title": "صدور گواهی تجرد آنلاین",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://aut.ncr.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به aut.ncr.ir با کد ملی.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REG-009": {
+      "auto": true,
+      "enabled": true,
+      "_title": "دسترسی به سامانه سهیم",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://aut.ncr.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به aut.ncr.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "CUS-006": {
+      "auto": true,
+      "enabled": true,
+      "_title": "صدور کارت بازرگانی شخص حقیقی",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://ntsw.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به ntsw.ir (سامانه جامع تجارت) و ثبت درخواست اولیه.",
+          "waitFor": "body"
+        },
+        {
+          "n": 6,
+          "url": "https://cscs.chambertrust.ir",
+          "alt": "نمایی از سامانه در مرحله 6: اگر فقط قصد کارت عضویت دارد (نه کارت بازرگانی کامل)، مسیر ساده‌تری از ",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "CUS-007": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تمدید کارت بازرگانی",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://ntsw.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به ntsw.ir با همان نام کاربری و رمز عبور قبلی.",
+          "waitFor": "body"
+        },
+        {
+          "n": 6,
+          "url": "https://cscs.chambertrust.ir",
+          "alt": "نمایی از سامانه در مرحله 6: تایید و ارسال پرونده در cscs.chambertrust.ir توسط متقاضی.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "CUS-010": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام سامانه جامع تجارت ایران",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://ntsw.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به ntsw.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "CUS-019": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تمدید پروانه کارگزاری (حق‌العمل‌کاری) گمرکی",
+      "steps": [
+        {
+          "n": 4,
+          "url": "https://mojavez.ir",
+          "alt": "نمایی از سامانه در مرحله 4: ورود به mojavez.ir برای ثبت درخواست تمدید (طبق ساختار کلی تمدید مجوز ک",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "DIG-005": {
+      "auto": true,
+      "enabled": true,
+      "_title": "احراز هویت آنلاین",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://aut.ncr.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به aut.ncr.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "DIG-011": {
+      "auto": true,
+      "enabled": true,
+      "_title": "رجیستری و استعلام اصالت گوشی",
+      "steps": [
+        {
+          "n": 7,
+          "url": "https://hamta.ntsw.ir",
+          "alt": "نمایی از سامانه در مرحله 7: دانلود اپلیکیشن همتا (از کافه‌بازار) یا ورود به hamta.ntsw.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "EDU-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام پایه اول",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://my.medu.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به my.medu.ir با کد ملی و شماره موبایل والدین (سرپرست).",
+          "waitFor": "body"
+        },
+        {
+          "n": 4,
+          "url": "https://my.medu.ir",
+          "alt": "نمایی از سامانه در مرحله 4: بعد از داشتن برگه سنجش سلامت، وارد بخش «ثبت‌نام پایه اول» در my.medu.i",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "EDU-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام پایه هفتم",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.medu.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.medu.ir با کد ملی و شماره موبایل والدین یا دانش‌آموز.",
+          "waitFor": "body"
+        },
+        {
+          "n": 3,
+          "url": "https://amlak.mrud.ir",
+          "alt": "نمایی از سامانه در مرحله 3: اگر محل سکونت هنوز در سامانه احراز نشده، ابتدا باید در amlak.mrud.ir ث",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "EDU-003": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام پایه دهم",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.medu.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.medu.ir با کد ملی و شماره موبایل والدین یا دانش‌آموز.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "EDU-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "پیش ثبت‌نام مدارس",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.medu.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.medu.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "EDU-020": {
+      "auto": true,
+      "enabled": true,
+      "_title": "خدمات مای مدیو",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.medu.ir",
+          "alt": "نمایی از سامانه در مرحله 1: از مشتری بپرس دقیقاً چه کاری در my.medu.ir لازم دارد (اگر مشخص شد یکی ",
+          "waitFor": "body"
+        },
+        {
+          "n": 2,
+          "url": "https://my.medu.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به my.medu.ir با کد ملی و شماره موبایل.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "HLT-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "نسخه الکترونیک",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://eservices.ihio.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به eservices.ihio.gov.ir یا از طریق سامانه بیمه سلامت (hir.ihio.g",
+          "waitFor": "body"
+        },
+        {
+          "n": 5,
+          "url": "https://eservices.ihio.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 5: ورود به eservices.ihio.gov.ir → «سامانه خدمت‌رسانی به شرکای کاری».",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "INS-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "بیمه سلامت",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://hir.ihio.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به hir.ihio.gov.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "INS-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام بیمه سلامت؛ دیدن وضعیت بیمه با کد ملی یا کد دستوری",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://hir.ihio.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: به hir.ihio.gov.ir بروید و با کد ملی و شماره موبایل وارد شوید.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "INS-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تمدید بیمه سلامت",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://hir.ihio.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به hir.ihio.gov.ir با کد ملی و شماره موبایل.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "INS-005": {
+      "auto": true,
+      "enabled": true,
+      "_title": "بیمه تأمین اجتماعی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://eservices.tamin.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به eservices.tamin.ir (یا es.tamin.ir).",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "INS-006": {
+      "auto": true,
+      "enabled": true,
+      "_title": "بیمه مشاغل آزاد",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://eservices.tamin.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به eservices.tamin.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "INS-008": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام سابقه بیمه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://eservices.tamin.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به eservices.tamin.ir.",
+          "waitFor": "body"
+        },
+        {
+          "n": 6,
+          "url": "https://sabeghe.tamin.ir",
+          "alt": "نمایی از سامانه در مرحله 6: تذکر بده که مشتری از قبل باید در sabeghe.tamin.ir ثبت‌نام کرده باشد و ",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "INS-009": {
+      "auto": true,
+      "enabled": true,
+      "_title": "دریافت سابقه بیمه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://eservices.tamin.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به eservices.tamin.ir با کد ملی و رمز عبور (یا از طریق «دولت من»)",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "JUD-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام ثنا",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sana.adliran.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sana.adliran.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "JUD-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "بازیابی ثنا",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sana.adliran.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sana.adliran.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "JUD-003": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ویرایش اطلاعات ثنا",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sana.adliran.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sana.adliran.ir با کد ملی و رمز عبور.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "JUD-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ابلاغ الکترونیک",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sana.adliran.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sana.adliran.ir با کد ملی و رمز عبور.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "JUD-005": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت دادخواست",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://adliran.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به adliran.ir با کد ملی و رمز ثنا.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "JUD-006": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت شکوائیه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://adliran.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به adliran.ir یا مستقیم ekravet.adliran.ir با کد ملی و رمز ثنا.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "JUD-007": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت اظهارنامه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://adliran.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به adliran.ir با کد ملی و رمز ثنا.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "JUD-010": {
+      "auto": true,
+      "enabled": true,
+      "_title": "پیگیری پرونده",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://adliran.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به adliran.ir و انتخاب «سامانه اطلاع‌رسانی پرونده» (یا مستقیم از ",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "JUD-011": {
+      "auto": true,
+      "enabled": true,
+      "_title": "درخواست گواهی عدم سوء پیشینه",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://adliran.ir",
+          "alt": "نمایی از سامانه در مرحله 2: اگر نیاز به نسخه قضایی مشخص شد: ورود به adliran.ir با کد ملی و رمز ثنا",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "PIL-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام سماح",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://samah.haj.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به samah.haj.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "PIL-006": {
+      "auto": true,
+      "enabled": true,
+      "_title": "پیگیری سماح",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://samah.haj.ir",
+          "alt": "نمایی از سامانه در مرحله 1: وارد samah.haj.ir شو و بخش «پیگیری وضعیت و ویرایش» را در صفحه اصلی پید",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام سخا",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sakha.epolice.ir یا نصب اپلیکیشن «پلیس من».",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "بازیابی سخا",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sakha.epolice.ir یا اپلیکیشن «پلیس من».",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-003": {
+      "auto": true,
+      "enabled": true,
+      "_title": "گذرنامه",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به sakha.epolice.ir با حساب کاربری مشتری.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تمدید گذرنامه",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به sakha.epolice.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-005": {
+      "auto": true,
+      "enabled": true,
+      "_title": "گذرنامه زیارتی",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 2: اگر واجد شرایط است، وارد سامانه سخا (sakha.epolice.ir) یا اپلیکیشن «پل",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-006": {
+      "auto": true,
+      "enabled": true,
+      "_title": "گواهی سوء پیشینه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sakha.epolice.ir با حساب کاربری مشتری.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-007": {
+      "auto": true,
+      "enabled": true,
+      "_title": "مجوز خروج از کشور",
+      "steps": [
+        {
+          "n": 3,
+          "url": "https://epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 3: ورود به سامانه نظام وظیفه (از طریق epolice.ir یا اپلیکیشن مرتبط).",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-008": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام ممنوع الخروجی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sakha.epolice.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-009": {
+      "auto": true,
+      "enabled": true,
+      "_title": "پیگیری گذرنامه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sakha.epolice.ir یا اپلیکیشن «پلیس من» با کد ملی و رمز عبور (ی",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-010": {
+      "auto": true,
+      "enabled": true,
+      "_title": "خدمات نظام وظیفه",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 2: برای موارد کلی‌تر (مثل ثبت‌نام اولیه در سامانه نظام وظیفه، مشاهده وضعی",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-011": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تعویض کارت پایان خدمت",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به سامانه نظام وظیفه (از طریق epolice.ir یا اپلیکیشن مرتبط).",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "POL-013": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام وضعیت سربازی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به epolice.ir یا sakha.epolice.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REA-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت اجاره‌نامه در خودنویس",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://khodnevis.mrud.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به khodnevis.mrud.ir — کلیک روی دکمه «ورود» (رنگ نارنجی، بالا-چپ ",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REA-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام کد رهگیری اجاره‌نامه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://khodnevis.mrud.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به khodnevis.mrud.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REA-003": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت ملک در سامانه املاک و اسکان",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://amlak.mrud.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به amlak.mrud.ir با کد ملی مالک (معمولاً از طریق «دولت من» یا شما",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "REA-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ویرایش/تمدید اجاره‌نامه خودنویس",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://khodnevis.mrud.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به khodnevis.mrud.ir با احراز هویت یکی از طرفین (موجر یا مستاجر).",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام مالیاتی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.tax.gov.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تشکیل پرونده مالیاتی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.tax.gov.ir و احراز هویت.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-003": {
+      "auto": true,
+      "enabled": true,
+      "_title": "اظهارنامه مالیاتی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.tax.gov.ir و احراز هویت.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "مالیات مشاغل",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.tax.gov.ir و احراز هویت.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-005": {
+      "auto": true,
+      "enabled": true,
+      "_title": "مالیات اشخاص حقیقی",
+      "steps": [
+        {
+          "n": 3,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 3: ورود به my.tax.gov.ir و احراز هویت — اگر خطا داد، ابتدا اطلاعات ثبت اح",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-011": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام بدهی مالیاتی ۱۴۰۵؛ مشاهده بدهی از سامانه من‌تکس",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: به my.tax.gov.ir وارد شوید:",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-013": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ارسال اظهارنامه ارزش افزوده فصلی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.tax.gov.ir و احراز هویت.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-014": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استفاده از تبصره ماده 100",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به my.tax.gov.ir و احراز هویت.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-015": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت نام سامانه مودیان و کارپوشه",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به my.tax.gov.ir؛ برای اشخاص حقوقی، ورود باید از طریق مدیرعامل و ",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-016": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت کارتخوان و پذیرنده بانکی",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به my.tax.gov.ir و پیدا کردن بخش «ثبت کارتخوان و پذیرنده».",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-017": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ارسال لیست مالیات حقوق تکلیفی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://salary.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به salary.tax.gov.ir با احراز هویت کارفرما (یا از طریق my.tax.gov",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-019": {
+      "auto": true,
+      "enabled": true,
+      "_title": "مشاهده و پرداخت قبوض مالیاتی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.tax.gov.ir و احراز هویت.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-020": {
+      "auto": true,
+      "enabled": true,
+      "_title": "مشاهده ابلاغیه الکترونیکی مالیاتی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: اگر مشتری برای اولین‌بار است، ابتدا در صفحه اصلی my.tax.gov.ir گزینه «",
+          "waitFor": "body"
+        },
+        {
+          "n": 2,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به my.tax.gov.ir و پیدا کردن «کارتابل ابلاغ الکترونیک».",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "TAX-021": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام گروه‌بندی مشاغل مالیاتی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://my.tax.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به my.tax.gov.ir با احراز هویت مشتری.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "UNI-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام کنکور",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sanjesh.org",
+          "alt": "نمایی از سامانه در مرحله 1: مشخص کن داوطلب برای کدام مقطع/آزمون ثبت‌نام می‌کند و دفترچه راهنمای مر",
+          "waitFor": "body"
+        },
+        {
+          "n": 2,
+          "url": "https://my.sanjesh.org",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به my.sanjesh.org یا sanjesh.org با کد ملی.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "UNI-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ویرایش اطلاعات کنکور",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://my.sanjesh.org",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به my.sanjesh.org با کد ملی و کد رهگیری قبلی.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "UNI-003": {
+      "auto": true,
+      "enabled": true,
+      "_title": "انتخاب رشته",
+      "steps": [
+        {
+          "n": 3,
+          "url": "https://sanjesh.org",
+          "alt": "نمایی از سامانه در مرحله 3: برای مسیر سراسری: وارد sanjesh.org شو، وارد بخش انتخاب رشته شو، کد رشت",
+          "waitFor": "body"
+        },
+        {
+          "n": 4,
+          "url": "https://azmoon.org",
+          "alt": "نمایی از سامانه در مرحله 4: برای مسیر دانشگاه آزاد: وارد azmoon.org شو و مراحل مشابه را برای دفترچ",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "UNI-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت‌نام دانشگاه آزاد",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sanjesh.org",
+          "alt": "نمایی از سامانه در مرحله 1: مشخص کن پذیرش با آزمون است یا بدون آزمون — این تعیین می‌کند کدام سامان",
+          "waitFor": "body"
+        },
+        {
+          "n": 2,
+          "url": "https://azmoon.org",
+          "alt": "نمایی از سامانه در مرحله 2: دفترچه راهنمای مخصوص همان مقطع و همان‌سال را از azmoon.org دانلود کن (",
+          "waitFor": "body"
+        },
+        {
+          "n": 3,
+          "url": "https://azmoon.org",
+          "alt": "نمایی از سامانه در مرحله 3: برای ثبت‌نام بدون آزمون: وارد azmoon.org شو، فرم ثبت‌نام را مطابق دفتر",
+          "waitFor": "body"
+        },
+        {
+          "n": 7,
+          "url": "https://azmoon.org",
+          "alt": "نمایی از سامانه در مرحله 7: یادآوری کن نتایج پذیرش از طریق همان سامانه (azmoon.org یا azmoon.net ب",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "UTL-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام قبض",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://billing.nigc.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به billing.nigc.ir یا my.nigc.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "UTL-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "پرداخت قبض",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://billing.nigc.ir",
+          "alt": "نمایی از سامانه در مرحله 2: در همان سایت (گاز: billing.nigc.ir؛ آب: سایت منطقه‌ای؛ برق: برق من)، گ",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "UTL-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "ثبت درخواست انشعاب",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://my.nigc.ir",
+          "alt": "نمایی از سامانه در مرحله 2: اگر آنلاین ممکن است: ورود به my.nigc.ir یا سایت گاز استان، تکمیل فرم ب",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "UTL-005": {
+      "auto": true,
+      "enabled": true,
+      "_title": "پیگیری درخواست",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://my.nigc.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به همان سایت که درخواست اولیه ثبت شده بود (my.nigc.ir برای گاز، «",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "VEH-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "تعویض پلاک",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: مطمئن شو خریدار احراز محل سکونت را در sakha.epolice.ir انجام داده — اگ",
+          "waitFor": "body"
+        },
+        {
+          "n": 4,
+          "url": "https://nobatdehi.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 4: ورود به nobatdehi.epolice.ir و ثبت‌نام/ورود با شماره موبایل و کد ملی.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "VEH-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام خلافی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://rahvar120.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به rahvar120.ir و کلیک روی «استعلام تخلفات رانندگی» (یا مستقیم وا",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "VEH-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "نقل و انتقال خودرو",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: احراز محل سکونت خریدار: اگر هنوز در سخا (sakha.epolice.ir) تایید نشده،",
+          "waitFor": "body"
+        },
+        {
+          "n": 4,
+          "url": "https://nobatdehi.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 4: نوبت‌گیری: طبق تعویض پلاک/نوبت تعویض پلاک، از nobatdehi.epolice.ir نوب",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "VEH-005": {
+      "auto": true,
+      "enabled": true,
+      "_title": "استعلام پلاک فعال",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://sakha.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به sakha.epolice.ir با کد ملی و اطلاعات حساب کاربری (یا ثبت‌نام د",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "VEH-008": {
+      "auto": true,
+      "enabled": true,
+      "_title": "نوبت تعویض پلاک",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://nobatdehi.epolice.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به nobatdehi.epolice.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "WEL-001": {
+      "auto": true,
+      "enabled": true,
+      "_title": "یارانه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://hemayat.mcls.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به hemayat.mcls.gov.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "WEL-002": {
+      "auto": true,
+      "enabled": true,
+      "_title": "اعتراض یارانه",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://hemayat.mcls.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به hemayat.mcls.gov.ir با اطلاعات سرپرست خانوار (کد ملی و کد امنی",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "WEL-003": {
+      "auto": true,
+      "enabled": true,
+      "_title": "دهک‌بندی",
+      "steps": [
+        {
+          "n": 1,
+          "url": "https://hemayat.mcls.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 1: ورود به hemayat.mcls.gov.ir.",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "WEL-004": {
+      "auto": true,
+      "enabled": true,
+      "_title": "اعتراض دهک",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://hemayat.mcls.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 2: اگر مشتری دهک را نادرست می‌داند، وارد بخش «اعتراض به دهک‌بندی» در hema",
+          "waitFor": "body"
+        }
+      ]
+    },
+    "WEL-009": {
+      "auto": true,
+      "enabled": true,
+      "_title": "سامانه حمایت",
+      "steps": [
+        {
+          "n": 2,
+          "url": "https://hemayat.mcls.gov.ir",
+          "alt": "نمایی از سامانه در مرحله 2: ورود به hemayat.mcls.gov.ir.",
+          "waitFor": "body"
+        }
+      ]
+    }
+  }
+}

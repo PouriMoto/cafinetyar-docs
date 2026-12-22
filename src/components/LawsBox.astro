@@ -1,0 +1,20 @@
+---
+// «قوانین مرتبط» داخل راهنما: از فیلد laws در فرانت‌مَتر راهنما، یا از guides در خود قانون (دوطرفه).
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import { url } from '../utils';
+import { features } from '../features';
+interface Props { code: string; laws?: string[] }
+const { code, laws = [] } = Astro.props;
+const all = features.laws ? await getCollection('laws', (l) => !l.data.draft) : [];
+const picks = all.filter((l) => laws.includes(l.data.code) || l.data.guides.includes(code)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+---
+{picks.length > 0 && (
+  <aside class="laws-box card" aria-labelledby="laws-h">
+    <h2 id="laws-h"><Icon name="scale" />قوانین مرتبط با این خدمت</h2>
+    <ul>{picks.map((l) => (
+      <li><a href={url(`/laws/${l.id}/`)}><bdi class="code">{l.data.code}</bdi><b>{l.data.title}</b><small>{l.data.quickAnswer.slice(0, 90)}…</small></a></li>
+    ))}</ul>
+    <p class="muted-line">توضیح ساده است و مشاوره حقوقی نیست؛ <a href={url('/laws/')}>همه قوانین</a></p>
+  </aside>
+)}

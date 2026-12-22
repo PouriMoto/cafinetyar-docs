@@ -6,9 +6,9 @@ import ServiceCard from '../components/ServiceCard.astro';
 import CatCard from '../components/CatCard.astro';
 import cats from '../data/categories.json';
 import site from '../data/site.json';
-import { url, enabledMessengers, catBySlug, guideIcon } from '../utils';
+import { url, enabledMessengers, catBySlug, guideIcon, isPublished } from '../utils';
 
-const all = (await getCollection('guides', (g) => !g.data.draft)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+const all = (await getCollection('guides', (g) => isPublished(g))).sort((a, b) => a.data.code.localeCompare(b.data.code));
 const popular = all.filter((g) => g.data.priority === 'A').slice(0, 8);
 const catTitle = Object.fromEntries(cats.map((c) => [c.slug, c.title]));
 const tel = `tel:+98${site.contact.phone.slice(1)}`;
@@ -38,7 +38,7 @@ const others = enabledMessengers.filter((m) => m.id !== 'call');
       <h2 style="margin-top:28px">خدمات پرکاربرد</h2>
       <ul class="list">
         {popular.map((g) => { const c = catBySlug[g.data.category]; return (
-          <li><ServiceCard href={url(`/guides/${g.id}/`)} title={g.data.title} code={g.data.code} meta={c?.title} icon={guideIcon(g.data.title, c?.ti ?? 'file-text')} tone={c?.tone ?? 'blue'} /></li>
+          <li><ServiceCard href={url(`/guides/${g.id}/`)} quality={g.data.quality} title={g.data.title} code={g.data.code} meta={c?.title} icon={guideIcon(g.data.title, c?.ti ?? 'file-text')} tone={c?.tone ?? 'blue'} /></li>
         ); })}
       </ul>
       <h2 style="margin-top:28px">یا از دسته‌بندی شروع کنید</h2>

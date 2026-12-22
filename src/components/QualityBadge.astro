@@ -1,0 +1,9 @@
+---
+import { QUALITY, showQualityBadges } from '../utils';
+interface Props { quality: keyof typeof QUALITY; compact?: boolean; }
+const { quality, compact = false } = Astro.props;
+const q = QUALITY[quality];
+---
+{showQualityBadges && q && (
+  <span class={`chip q q-${quality}`} title={q.note}><span aria-hidden="true">{q.emoji}</span>{!compact && <> {q.label}</>}{compact && <span class="sr-only">{q.label}</span>}</span>
+)}

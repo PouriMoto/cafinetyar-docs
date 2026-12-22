@@ -1,0 +1,14 @@
+---
+// ناوبری بین هاب‌ها (لینک داخلی دقیق): خانه + شش هاب؛ هاب فعلی پررنگ.
+import allHubs from '../data/hubs.json';
+import { isOn } from '../features';
+const hubs = allHubs.filter((h: any) => isOn(h.feature));
+import Icon from './Icon.astro';
+import { url } from '../utils';
+interface Props { active?: string }
+const { active = '' } = Astro.props;
+---
+<nav class="hub-nav" aria-label="بخش‌های سایت">
+  <a href={url('/')}><Icon name="home-2" />خانه</a>
+  {hubs.filter((h) => h.ready).map((h) => <a href={url(h.href)} class={h.key === active ? 'on' : ''} aria-current={h.key === active ? 'page' : undefined}><Icon name={h.ti} />{h.title}</a>)}
+</nav>

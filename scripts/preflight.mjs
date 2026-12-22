@@ -17,6 +17,17 @@ d.customDomain ? (/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(d.customDomain) ? ok(`دا
 const off = site.contact.messengers.filter((m) => !m.enabled).map((m) => m.label);
 off.length ? w(`پیام‌رسان‌های غیرفعال: ${off.join('، ')}`) : ok('همه پیام‌رسان‌ها فعال‌اند');
 
+// ۱.۵) آدرس، نقشه و نماد اعتماد (نشست ۹)
+const L = site.location, T = site.trust;
+L.address ? ok('آدرس دفتر ثبت شده') : w('آدرس دفتر (location.address) خالی است؛ فوتر فقط «برای دریافت آدرس تماس بگیرید» نشان می‌دهد');
+typeof L.lat === 'number' && typeof L.lng === 'number' ? ok('مختصات نقشه ثبت شده') : w('مختصات (location.lat / lng) خالی است؛ دکمه‌های گوگل‌مپ و ویز نمایش داده نمی‌شوند');
+L.neshanUrl ? (/^https:\/\//.test(L.neshanUrl) ? ok('لینک نشان ثبت شده') : no('location.neshanUrl باید با https:// شروع شود')) : w('لینک نشان (location.neshanUrl) خالی است؛ دکمه «مسیریابی با نشان» نمایش داده نمی‌شود');
+L.mapImage && !fs.existsSync('public' + L.mapImage) ? no(`تصویر نقشه پیدا نشد: public${L.mapImage}`) : 0;
+T.enamad.id && T.enamad.code ? ok('نماد اعتماد الکترونیکی تنظیم شده') : w('نماد اعتماد الکترونیکی (trust.enamad.id / code) هنوز خالی است');
+
+// ۱.۷) چیت‌شیت دستورها
+spawnSync('node', ['scripts/cheatsheet.mjs', '--check'], { stdio: 'pipe' }).status === 0 ? ok('چیت‌شیت دستورها کامل است') : w('چیت‌شیت دستورها کامل نیست: npm run cheatsheet -- --check');
+
 // ۲) فایل‌های public
 for (const f of ['favicon.png', 'icon-192.png', 'apple-touch-icon.png', 'og.png']) fs.existsSync('public/' + f) ? ok(`public/${f}`) : no(`public/${f} نیست`);
 const og = fs.existsSync('public/og.png') ? fs.statSync('public/og.png').size / 1024 : 0;

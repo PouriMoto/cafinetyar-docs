@@ -1,0 +1,70 @@
+---
+// ویترین چرخشی صفحه اول: هر روز انتخاب تازه (بذر = تاریخ تهران). بخش‌های مقاله و قانون فقط وقتی روشن باشند می‌آیند.
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import ServiceCard from './ServiceCard.astro';
+import site from '../data/site.json';
+import cats from '../data/categories.json';
+import { features } from '../features';
+import { tehranDay, jalaliLabel, rng, weightedShuffle } from '../lib-daily';
+import { url, guideIcon, catBySlug, isPublished, DELIVERY } from '../utils';
+
+const cfg = { guidesPerDay: 6, categoriesPerDay: 3, perCategory: 3, ...((site as any).showcase ?? {}) };
+const day = tehranDay();
+const all = (await getCollection('guides', (g) => isPublished(g)));
+const W = (g: any) => (g.data.priority === 'A' ? 3 : g.data.priority === 'B' ? 2 : 1);
+
+// ۱) راهنماهای امروز: حداکثر یکی از هر دسته تا تنوع داشته باشد
+const r1 = rng(`${day}:guides`);
+const seen = new Set<string>();
+const today = weightedShuffle(all, W, r1).filter((g) => !seen.has(g.data.category) && seen.add(g.data.category)).slice(0, cfg.guidesPerDay);
+
+// ۲) دسته‌های امروز، هرکدام چند راهنما
+const r2 = rng(`${day}:cats`);
+const catPool = cats.filter((c) => all.some((g) => g.data.category === c.slug));
+const todayCats = weightedShuffle(catPool, () => 1, r2).slice(0, cfg.categoriesPerDay).map((c) => {
+  const r = rng(`${day}:cat:${c.slug}`);
+  return { c, items: weightedShuffle(all.filter((g) => g.data.category === c.slug), W, r).slice(0, cfg.perCategory) };
+});
+
+// ۳) مقاله و قانون (فقط وقتی بخش روشن است)
+const articles = features.articles ? weightedShuffle(await getCollection('articles', (a: any) => !a.data.draft), () => 1, rng(`${day}:articles`)).slice(0, 3) : [];
+const laws = features.laws ? weightedShuffle(await getCollection('laws', (l: any) => !l.data.draft), () => 1, rng(`${day}:laws`)).slice(0, 3) : [];
+
+const snip = (s = '', n = 105) => { const t = s.replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const cut = t.slice(0, n); return cut.slice(0, cut.lastIndexOf(' ')) + '…'; };
+const label = jalaliLabel(day);
+---
+<section class="block show" aria-labelledby="show-h">
+  <div class="sec-head"><h2 id="show-h">راهنماهای پیشنهادی امروز</h2><small>{label}</small></div>
+  <div class="show-grid">
+    {today.map((g) => { const c = catBySlug[g.data.category]; return (
+      <a class={`show-card tone tone-${c?.tone ?? 'blue'}`} href={url(`/guides/${g.id}/`)}>
+        <span class="show-top"><span class="ic"><Icon name={guideIcon(g.data.title, c?.ti ?? 'file-text')} /></span><small>{c?.title}</small></span>
+        <b>{g.data.title.split('؛')[0]}</b>
+        <span class="show-snip">{snip(g.data.quickAnswer ?? g.data.description)}</span>
+        <span class="show-foot"><em>{DELIVERY[g.data.delivery as keyof typeof DELIVERY].badge}</em><span class="show-go">مشاهده راهنما<Icon name="chevron-left" /></span></span>
+      </a>
+    ); })}
+  </div>
+</section>
+
+{todayCats.map(({ c, items }) => (
+  <section class={`block show-cat tone tone-${c.tone}`} aria-label={`راهنماهای ${c.title}`}>
+    <div class="sec-head"><h2><span class="ic"><Icon name={c.ti} /></span>از «{c.title}»</h2><a href={url(`/categories/${c.slug}/`)}>همه {c.title}</a></div>
+    <ul class="list">{items.map((g) => <li><ServiceCard href={url(`/guides/${g.id}/`)} title={g.data.title} code={g.data.code} icon={guideIcon(g.data.title, c.ti)} tone={c.tone} /></li>)}</ul>
+  </section>
+))}
+
+{articles.length > 0 && (
+  <section class="block show-cat tone tone-violet" aria-label="مقاله‌های امروز">
+    <div class="sec-head"><h2><span class="ic"><Icon name="book-2" /></span>بخوانید و بفهمید</h2><a href={url('/articles/')}>همه مقاله‌ها</a></div>
+    <ul class="list">{articles.map((a: any) => <li><ServiceCard href={url(`/articles/${a.id}/`)} title={a.data.title} code={a.data.code} icon="book-2" tone="violet" /></li>)}</ul>
+  </section>
+)}
+
+{laws.length > 0 && (
+  <section class="block show-cat tone tone-indigo" aria-label="قوانین امروز">
+    <div class="sec-head"><h2><span class="ic"><Icon name="scale" /></span>قانون کاربردی</h2><a href={url('/laws/')}>همه قوانین</a></div>
+    <ul class="list">{laws.map((l: any) => <li><ServiceCard href={url(`/laws/${l.id}/`)} title={l.data.title} code={l.data.code} icon="scale" tone="indigo" /></li>)}</ul>
+  </section>
+)}

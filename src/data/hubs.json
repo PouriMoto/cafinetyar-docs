@@ -1,0 +1,59 @@
+[
+  {
+    "key": "guides",
+    "title": "خدمات",
+    "href": "/guides/",
+    "ti": "list-details",
+    "tone": "blue",
+    "desc": "راهنمای قدم‌به‌قدم انجام کارهای اینترنتی؛ مالیات، بانک، دادگاه و بیشتر.",
+    "ready": true
+  },
+  {
+    "key": "articles",
+    "title": "مقاله‌ها",
+    "href": "/articles/",
+    "ti": "book-2",
+    "tone": "violet",
+    "desc": "از صفر بفهمید یک کار یا قانون یعنی چه.",
+    "ready": true,
+    "feature": "articles"
+  },
+  {
+    "key": "laws",
+    "title": "قوانین",
+    "href": "/laws/",
+    "ti": "scale",
+    "tone": "indigo",
+    "desc": "ماده‌ها و قانون‌های کاربردی به زبان ساده، با کد پیگیری.",
+    "ready": true,
+    "feature": "laws"
+  },
+  {
+    "key": "cafinet",
+    "title": "کافی‌نت بندرعباس",
+    "href": "/cafinet-bandarabbas/",
+    "ti": "device-desktop",
+    "tone": "teal",
+    "desc": "پرینت، کپی، اسکن، لمینت و ثبت‌نام؛ حضوری یا با اسنپ‌پیک.",
+    "ready": true
+  },
+  {
+    "key": "print-office",
+    "title": "چاپ و دفتر فنی",
+    "href": "/print-technical-office/",
+    "ti": "printer",
+    "tone": "amber",
+    "desc": "چاپ تخصصی و خدمات دفتر فنی.",
+    "ready": false,
+    "feature": "printOffice"
+  },
+  {
+    "key": "bandarabbas",
+    "title": "آدرس و مسیر",
+    "href": "/bandarabbas/",
+    "ti": "map-pin",
+    "tone": "red",
+    "desc": "آدرس دفتر، نقشه، تماس و ارسال با اسنپ‌پیک.",
+    "ready": true
+  }
+]

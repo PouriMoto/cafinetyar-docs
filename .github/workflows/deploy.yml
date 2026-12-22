@@ -1,7 +1,10 @@
 name: Deploy to GitHub Pages
 on:
-  push: { branches: [master] }
+  push: { branches: [main] }
   workflow_dispatch:
+  schedule:
+    # هر شب ۰۰:۰۵ به وقت تهران (۲۰:۳۵ UTC) بیلد تازه می‌گیرد تا «راهنماهای پیشنهادی امروز» عوض شود
+    - cron: '35 20 * * *'
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:

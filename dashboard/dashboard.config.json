@@ -1,0 +1,197 @@
+{
+  "_help": "تنظیمات ثابت داشبورد (بدون رمز و توکن؛ می‌تواند در گیت باشد). تنظیمات شخصی کاربر (مسیر کرومیوم، توکن گیت‌هاب...) در پوشه‌ی .data ذخیره می‌شود.",
+  "name": "کافی‌نت‌یار",
+  "port": 4399,
+  "projectRoot": "..",
+  "adapter": "cafinetyar",
+  "types": {
+    "guides": {
+      "label": "راهنماها",
+      "dir": "src/content/guides",
+      "nested": true
+    },
+    "articles": {
+      "label": "مقاله‌ها",
+      "dir": "src/content/articles",
+      "nested": false
+    },
+    "laws": {
+      "label": "قوانین",
+      "dir": "src/content/laws",
+      "nested": false
+    }
+  },
+  "snapshotDirs": [
+    "src/content",
+    "src/data",
+    "tools",
+    "docs",
+    "public/attachments",
+    "PROJECT.md",
+    "CHANGELOG.md",
+    "package.json"
+  ],
+  "send": {
+    "defaultRepo": "pourimoto/cafinetyar-docs",
+    "defaultBranch": "main",
+    "allowedPaths": [
+      "src/content",
+      "src/data",
+      "tools",
+      "docs",
+      "public/attachments",
+      "public/images",
+      "PROJECT.md",
+      "CHANGELOG.md",
+      "README.md",
+      "package.json"
+    ],
+    "exclude": [
+      "node_modules",
+      ".data",
+      "dist",
+      ".astro",
+      "drafts",
+      ".env",
+      "scraped",
+      ".git"
+    ]
+  },
+  "commands": {
+    "dev": {
+      "label": "پیش‌نمایش زنده‌ی سایت",
+      "risk": "service",
+      "what": "سایت را روی همین کامپیوتر اجرا می‌کند تا ببینید چه شکلی است."
+    },
+    "preview": {
+      "label": "نمایش نسخه‌ی ساخته‌شده",
+      "risk": "service",
+      "what": "نسخه‌ی نهایی (بعد از «ساخت سایت») را مثل سایت واقعی نشان می‌دهد."
+    },
+    "build": {
+      "label": "ساخت سایت",
+      "risk": "safe",
+      "what": "نسخه‌ی نهایی سایت را می‌سازد و خطاها را نشان می‌دهد."
+    },
+    "preflight": {
+      "label": "بررسی پیش از انتشار",
+      "risk": "safe",
+      "what": "همه‌ی بررسی‌های لازم پیش از انتشار را یک‌جا انجام می‌دهد."
+    },
+    "validate": {
+      "label": "بررسی درستی فایل‌ها",
+      "risk": "safe",
+      "what": "ساختار همه‌ی راهنماها و قوانین را می‌سنجد."
+    },
+    "seo": {
+      "label": "بررسی سئو",
+      "risk": "safe",
+      "what": "عنوان، توضیح و لینک‌ها را از نظر سئو می‌سنجد."
+    },
+    "review": {
+      "label": "بازبینی کل سایت",
+      "risk": "safe",
+      "what": "لینک‌های شکسته، تصویرهای کم‌ات و ... را پیدا می‌کند."
+    },
+    "tone": {
+      "label": "بررسی لحن",
+      "risk": "safe",
+      "what": "نشان می‌دهد کدام راهنماها هنوز لحن «اپراتوری» دارند.",
+      "args": [
+        "--list"
+      ]
+    },
+    "read": {
+      "label": "سنجش خوانایی",
+      "risk": "safe",
+      "advanced": true,
+      "what": "خوانایی متن‌ها را می‌سنجد."
+    },
+    "links": {
+      "label": "پیشنهاد لینک داخلی",
+      "risk": "safe",
+      "advanced": true,
+      "what": "برای هر صفحه لینک‌های داخلی پیشنهاد می‌دهد."
+    },
+    "steps": {
+      "label": "فهرست مرحله‌های یک راهنما",
+      "risk": "safe",
+      "needsCode": true,
+      "what": "مرحله‌های یک راهنما را با شماره نشان می‌دهد."
+    },
+    "quality": {
+      "label": "وضعیت 🔴🟡🟢 همه‌ی راهنماها",
+      "risk": "safe",
+      "what": "شمار راهنماهای پیش‌نویس، تأییدشده‌ی متنی و تصویری.",
+      "args": [
+        "--list"
+      ]
+    },
+    "content": {
+      "label": "ابزار محتوا (پیشرفته)",
+      "risk": "file",
+      "advanced": true,
+      "what": "ورود و بررسی محتوا با پارامتر دستی."
+    },
+    "features": {
+      "label": "روشن/خاموش کردن بخش‌های سایت",
+      "risk": "file",
+      "advanced": true,
+      "what": "بخش قوانین، مقاله‌ها و چاپ را روشن یا خاموش می‌کند."
+    },
+    "targets": {
+      "label": "ساخت فهرست آدرس عکس‌ها",
+      "risk": "file",
+      "what": "از متن راهنماها فهرست آدرس سامانه‌ها را برای عکس خودکار می‌سازد."
+    },
+    "shoot": {
+      "label": "عکس خودکار از سامانه‌ها",
+      "risk": "draft",
+      "needsBrowser": true,
+      "what": "از صفحه‌های عمومی سامانه‌ها عکس پیش‌نویس می‌گیرد (در پوشه‌ی drafts)."
+    },
+    "frames": {
+      "label": "گرفتن عکس از فیلم",
+      "risk": "draft",
+      "needsCode": true,
+      "advanced": true,
+      "what": "از یک فیلم ضبط‌شده عکس مرحله‌ها را جدا می‌کند."
+    },
+    "scrape": {
+      "label": "اسکرپ (پیشرفته)",
+      "risk": "external",
+      "advanced": true,
+      "what": "از سایت‌های دیگر داده می‌گیرد."
+    },
+    "draft": {
+      "label": "ساخت پیش‌نویس از اسکرپ (پیشرفته)",
+      "risk": "file",
+      "advanced": true,
+      "what": "از داده‌ی اسکرپ‌شده پیش‌نویس می‌سازد."
+    },
+    "rewrite": {
+      "label": "بازنویسی با هوش مصنوعی (هزینه دارد)",
+      "risk": "external",
+      "advanced": true,
+      "what": "با API هوش مصنوعی متن را بازنویسی می‌کند؛ هزینه‌ی توکن دارد."
+    },
+    "domain": {
+      "label": "تنظیم دامنه",
+      "risk": "file",
+      "advanced": true,
+      "what": "دامنه‌ی سایت را تنظیم می‌کند."
+    },
+    "cheatsheet": {
+      "label": "به‌روزرسانی برگه‌ی دستورها",
+      "risk": "file",
+      "advanced": true,
+      "what": "فایل docs/COMMANDS.md را دوباره می‌سازد."
+    }
+  },
+  "hiddenScripts": [
+    "postinstall",
+    "dashboard",
+    "dashboard:setup",
+    "dashboard:test"
+  ]
+}

@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استودیو راهنما — کافی نت یار</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#dbe2ef;--pri:#1d4ed8;--pri-soft:#e8efff;--ok:#2f9e44;--warn:#d9480f}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#141b30;--text:#e6ebf7;--muted:#97a3bd;--line:#27314d;--pri:#6c9bff;--pri-soft:#1a2547}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.9 Vazirmatn,Tahoma,system-ui,sans-serif}
+header{background:var(--pri);color:#fff;padding:14px 18px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:1.15rem}
+main{max-width:860px;margin:0 auto;padding:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+details summary{cursor:pointer;font-weight:700}
+ol.help{margin:8px 0 0;padding-inline-start:22px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:6px 14px}
+button.pri,.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.on{background:var(--pri-soft);border-color:var(--pri);font-weight:700}
+input[type=text],select,textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--text)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
+.step{border:1px solid var(--line);border-radius:16px;margin:0 0 14px;background:var(--card);overflow:hidden}
+.step.sel{outline:3px solid var(--pri)}
+.head{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;cursor:pointer}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800}
+.head p{margin:0;flex:1}
+.dot{flex:none;font-size:1.1rem}
+.body{padding:0 14px 14px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair;display:block}
+.meta{display:grid;gap:8px;margin-top:10px}
+.row{display:grid;grid-template-columns:140px 1fr;gap:8px}
+.note{font-size:.88rem;color:var(--muted)}
+.warn{color:var(--warn)}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.ops{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px} .ops button{font-size:.85rem}
+textarea.tx{min-height:64px;resize:vertical;margin:2px 0 10px}
+textarea.big{min-height:320px;font-family:ui-monospace,monospace;font-size:.85rem;direction:rtl;line-height:1.7}
+.grid2{display:grid;grid-template-columns:140px 1fr;gap:8px;align-items:center;margin:6px 0}
+.pill{display:inline-block;background:var(--pri-soft);border-radius:99px;padding:1px 10px;font-size:.82rem}
+</style>
+</head>
+<body>
+<header><h1>🎬 استودیو راهنما — کافی نت یار</h1></header>
+<main>
+  <details class="box" open>
+    <summary>راهنمای استفاده (۷ قدم)</summary>
+    <ol class="help">
+      <li>اختیاری: عکس‌ها را خودکار بگیرید (<code>npm run shoot -- کد</code> یا از فیلم: <code>npm run frames -- فیلم.mp4 کد</code>) و بعد با «چند عکس پشت‌سرهم» همه را یک‌جا بدهید. متن مرحله‌ها، مقاله و مشخصات سئو را هم همین‌جا ویرایش و مرحله اضافه/حذف/جابه‌جا کنید.</li>
+      <li>فایل <b>index.md</b> راهنما را باز کنید (پوشه <code>src/content/guides/دسته/کد/</code>).</li>
+      <li>روی کارت یک مرحله بزنید (کادر آبی می‌شود) و عکس صفحه را با <b>Ctrl+V</b> بچسبانید؛ یا «انتخاب عکس» را بزنید.</li>
+      <li>با ابزارها فلش، شماره، کادر بگذارید. اطلاعات شخصی (نام، کد ملی، شماره، آدرس) را با <b>«تار کردن»</b> بپوشانید.</li>
+      <li>برای هر عکس یک توضیح کوتاه (alt) بنویسید. اگر لازم بود نکته 💡 یا هشدار ⚠️ هم بنویسید؛ اگر نه، خالی بگذارید.</li>
+      <li>تیک «اطلاعات شخصی تار شده» را بزنید و <b>خروجی zip</b> را بگیرید.</li>
+      <li>zip را باز کنید و پوشه‌ی هم‌نام کد را روی پوشه راهنمای پروژه کپی کنید (جایگزینی)، بعد <code>npm run validate</code> و <code>npm run build</code>.</li>
+    </ol>
+    <p class="note">فقط عکسی که خودتان از سامانه گرفته‌اید. تصویر سایت‌های دیگر و عوض‌کردن لوگو ممنوع است. چیزی از رایانه شما به جایی فرستاده نمی‌شود؛ همه‌چیز داخل همین صفحه انجام می‌شود.</p>
+  </details>
+
+  <div class="box">
+    <label class="btn pri">باز کردن index.md راهنما <input id="mdFile" type="file" accept=".md,text/markdown,text/plain" hidden></label>
+    <span id="title" class="note"></span>
+    <div id="progressBox" hidden>
+      <div class="bar"><i id="barFill"></i></div>
+      <div id="progressText" class="note"></div>
+    </div>
+  </div>
+
+  <div class="box" id="metaBox" hidden>
+    <b>مشخصات راهنما (سئو)</b>
+    <div class="grid2"><label>عنوان</label><input type="text" id="f-title"></div>
+    <div class="grid2"><label>عنوان سئو</label><input type="text" id="f-seoTitle"></div>
+    <div class="grid2"><label>توضیح (description)</label><textarea id="f-description" rows="2"></textarea></div>
+    <div class="grid2"><label>پاسخ کوتاه</label><textarea id="f-quickAnswer" rows="3"></textarea></div>
+    <div class="grid2"><label>وضعیت کیفیت</label><select id="f-quality"><option value="draft">🔴 پیش‌نویس</option><option value="verified-text">🟡 تاییدشده و متنی</option><option value="verified-visual">🟢 تاییدشده و تصویری</option></select></div>
+    <p class="note">🟡/🟢 را فقط وقتی بزنید که خودتان مراحل را روی سامانه واقعی انجام داده و تایید کرده‌اید.</p>
+  </div>
+
+  <div class="box" id="bulkBox" hidden>
+    <b>افزودن سریع عکس‌ها</b>
+    <p class="note">عکس‌های خروجی <code>npm run shoot</code> (نام <code>step-01.webp</code>) به مرحله هم‌شماره می‌روند. عکس‌های <code>npm run frames</code> یا هر عکس دیگر، از مرحله انتخاب‌شده به‌ترتیب نام پخش می‌شوند.</p>
+    <p><label class="btn pri">چند عکس پشت‌سرهم <input id="multiImg" type="file" accept="image/*" multiple hidden></label>
+    <label class="btn">فایل steps.yml (توضیح و نکته آماده) <input id="ymlIn" type="file" accept=".yml,.yaml,text/plain" hidden></label></p>
+    <label class="note"><input type="checkbox" id="autoNew"> اگر عکس بیشتر از مرحله بود، مرحله تازه بساز (متنش را خودتان بنویسید)</label>
+    <p id="bulkMsg" class="note"></p>
+  </div>
+
+  <details class="box" id="bodyBox" hidden>
+    <summary>✏️ متن کامل مقاله (Markdown) — ویرایش آزاد</summary>
+    <p class="note">هر تغییری در مرحله‌ها همین‌جا دیده می‌شود. اگر اینجا ویرایش کردید، دکمه «اعمال» را بزنید تا مرحله‌ها دوباره خوانده شوند.</p>
+    <textarea id="bodyTa" class="big"></textarea>
+    <p><button class="pri" id="applyBody">اعمال متن</button> <span id="bodyMsg" class="note"></span></p>
+  </details>
+
+  <div id="steps"></div>
+
+  <div class="box" id="exportBox" hidden>
+    <label><input type="checkbox" id="privacy"> اطلاعات شخصی را در همه عکس‌ها تار کرده‌ام</label>
+    <p><button class="pri" id="exportBtn">دانلود خروجی (zip)</button></p>
+    <p id="msg" class="note"></p>
+  </div>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const toFa = (n) => String(n).replace(/\d/g, (d) => FA[d]);
+const MAXW = 1000;
+let guide = null, selected = null;
+
+// ---------- خواندن راهنما ----------
+const plain = (s) => s.replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+const PLACEHOLDER = 'مرحله جدید: توضیح را بنویسید';
+function parseSteps(lines) {
+  const out = []; let inSec = false;
+  lines.forEach((line, i) => {
+    if (/^##\s/.test(line)) inSec = /مراحل/.test(line);
+    if (!inSec) return;
+    const m = line.match(/^(\d+)\.\s+(.*)$/), st = line.match(/^(:{3,4})step\[(.*)\]\s*$/);
+    if (m) out.push({ line: i, kind: 'num', raw: m[2] }); else if (st) out.push({ line: i, kind: 'block', colons: st[1], raw: st[2] });
+  });
+  return out;
+}
+const unq = (v) => v.replace(/\s+#.*$/, '').replace(/^["']|["']$/g, '');
+function topBlock(fm, key) {
+  const lines = fm.split('\n'), i = lines.findIndex((l) => l.startsWith(key + ':'));
+  if (i < 0) return [];
+  const out = []; for (let j = i + 1; j < lines.length; j++) { if (/^\S/.test(lines[j])) break; out.push(lines[j]); } return out;
+}
+function parseExisting(fm) {
+  const items = []; let cur = null;
+  for (const l of topBlock(fm, 'steps')) {
+    const m = l.match(/^\s*-\s+n:\s*(\d+)/);
+    if (m) { cur = { n: +m[1] }; items.push(cur); continue; }
+    const kv = cur && l.match(/^\s+(image|alt|text|type):\s*(.*)$/); if (!kv) continue;
+    const v = unq(kv[2]);
+    if (kv[1] === 'text' || kv[1] === 'type') { cur.hint = cur.hint || {}; cur.hint[kv[1]] = v; } else cur[kv[1]] = v;
+  }
+  return items;
+}
+const blankStep = () => ({ n: 0, text: '', oldImage: '', alt: '', hintType: '', hintText: '', base: null, ops: [] });
+const bodyText = () => guide.lines.join('\n');
+function syncBody() { $('#bodyTa').value = bodyText(); }
+function reindex() { const ps = parseSteps(guide.lines); guide.steps.forEach((s, i) => { const p = ps[i]; if (p) { s.line = p.line; s.kind = p.kind; s.colons = p.colons; s.raw = p.raw; s.n = i + 1; } }); }
+// شماره‌های هر لیست را پشت‌سرهم می‌کند (شروعِ هر لیست همان می‌ماند؛ با هر سرفصل لیست تازه شروع می‌شود)
+function renumber() {
+  let inSec = false, expect = null;
+  guide.lines.forEach((l, i) => {
+    if (/^#{1,6}\s/.test(l)) { if (/^##\s/.test(l)) inSec = /مراحل/.test(l); expect = null; return; }
+    if (!inSec) return;
+    const m = l.match(/^(\d+)\.\s+(.*)$/);
+    if (m) { if (expect === null) expect = +m[1]; guide.lines[i] = `${expect}. ${m[2]}`; expect++; }
+  });
+}
+function extent(i) {
+  const ps = parseSteps(guide.lines), start = ps[i].line; let end = guide.lines.length;
+  for (let j = start + 1; j < guide.lines.length; j++) if (/^#/.test(guide.lines[j]) || ps.some((p) => p.line === j)) { end = j; break; }
+  while (end > start + 1 && guide.lines[end - 1].trim() === '') end--;
+  return [start, end];
+}
+function loadMd(raw) {
+  const md = raw.replace(/\r\n/g, '\n');
+  const m = md.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) return alert('این فایل فرانت‌مَتر (--- ... ---) ندارد.');
+  const fm = m[1], lines = m[2].split('\n');
+  const ps = parseSteps(lines);
+  if (!ps.length) return alert('زیر سرفصل «مراحل» هیچ مرحله‌ای پیدا نشد.');
+  const get = (k) => unq((fm.match(new RegExp('^' + k + ':\\s*(.*)$', 'm')) || [, ''])[1]);
+  const old = new Map(parseExisting(fm).map((x) => [x.n, x]));
+  guide = { fm, lines, code: get('code') || 'GUIDE', title: get('title'), steps: ps.map((p, i) => {
+    const o = old.get(i + 1) || {};
+    return { ...blankStep(), n: i + 1, line: p.line, kind: p.kind, colons: p.colons, raw: p.raw, oldImage: o.image || '', alt: o.alt || '', hintType: o.hint?.type || '', hintText: o.hint?.text || '' };
+  }) };
+  $('#title').textContent = ` ${guide.code} — ${guide.title.split('؛')[0]}`;
+  for (const k of ['title', 'seoTitle', 'description', 'quickAnswer', 'quality']) { const el = $('#f-' + k); el.value = get(k) || (k === 'quality' ? 'draft' : ''); el.dataset.orig = el.value; }
+  for (const el of $$('#metaBox input,#metaBox textarea,#metaBox select')) el.onchange = () => setFm(el.id.slice(2), el.value);
+  $('#metaBox').hidden = false; $('#bulkBox').hidden = false; $('#bodyBox').hidden = false;
+  syncBody(); render();
+}
+function setFm(key, val) {
+  const re = new RegExp('^' + key + ':.*$', 'm'), line = `${key}: ${JSON.stringify(val)}`;
+  if (re.test(guide.fm)) guide.fm = guide.fm.replace(re, () => line);
+  else if (val && !(key === 'quality' && val === 'draft')) guide.fm = guide.fm.replace(/^(title:.*)$/m, (x) => x + '\n' + line);
+  if (key === 'title') { guide.title = val; $('#title').textContent = ` ${guide.code} — ${val.split('؛')[0]}`; }
+}
+
+// ---------- رابط ----------
+function stepLineText(s) { return s.kind === 'num' ? s.raw : s.raw; }
+function writeLine(s, val) {
+  val = val.replace(/\s*\n\s*/g, ' ');
+  const cur = guide.lines[s.line];
+  guide.lines[s.line] = s.kind === 'num' ? `${cur.match(/^\d+/)[0]}. ${val}` : `${s.colons}step[${val}]`;
+  s.raw = val; syncBody();
+}
+function addStep(i) {
+  const s = guide.steps[i]; if (s.kind !== 'num') return alert('در مرحله‌هایی که با ::step ساخته شده‌اند افزودن/حذف دستی ممکن نیست؛ از «متن کامل مقاله» استفاده کنید.');
+  const [, e] = extent(i);
+  guide.lines.splice(e, 0, `${parseInt(guide.lines[s.line], 10) + 1}. ${PLACEHOLDER}`);
+  guide.steps.splice(i + 1, 0, blankStep());
+  renumber(); reindex(); syncBody(); render(guide.steps[i + 1]);
+}
+function delStep(i) {
+  const s = guide.steps[i];
+  if (guide.steps.length < 2) return alert('حداقل یک مرحله باید بماند.');
+  if (s.kind !== 'num') return alert('این مرحله از نوع ::step است؛ از «متن کامل مقاله» حذفش کنید.');
+  if (!confirm(`مرحله ${toFa(s.n)} حذف شود؟` + (s.base || s.oldImage ? ' (عکسش هم از این راهنما برداشته می‌شود)' : ''))) return;
+  const [a, b] = extent(i); guide.lines.splice(a, b - a);
+  guide.steps.splice(i, 1); renumber(); reindex(); syncBody(); render(guide.steps[Math.min(i, guide.steps.length - 1)]);
+}
+function moveStep(i, d) {
+  const j = i + d; if (j < 0 || j >= guide.steps.length) return;
+  const [lo, hi] = d < 0 ? [j, i] : [i, j];
+  if (guide.steps[lo].kind !== 'num' || guide.steps[hi].kind !== 'num') return alert('جابه‌جایی فقط برای مرحله‌های شماره‌دار ممکن است.');
+  const [sa, ea] = extent(lo), [sb, eb] = extent(hi);
+  const between = guide.lines.slice(ea, sb);
+  if (between.some((l) => /^#/.test(l))) return alert('این دو مرحله در دو روش (سرفصل) جدا هستند؛ جابه‌جایی نمی‌شود.');
+  const A = guide.lines.slice(sa, ea), B = guide.lines.slice(sb, eb);
+  guide.lines.splice(sa, eb - sa, ...B, ...between, ...A);
+  [guide.steps[lo], guide.steps[hi]] = [guide.steps[hi], guide.steps[lo]];
+  renumber(); reindex(); syncBody(); render(guide.steps[j]);
+}
+function render(keep) {
+  const prev = keep || selected, host = $('#steps'); host.innerHTML = '';
+  for (const s of guide.steps) {
+    const el = document.createElement('section'); el.className = 'step'; s.el = el;
+    el.innerHTML = `<div class="head"><b class="num">${toFa(s.n)}</b><p></p><span class="dot"></span></div>
+      <div class="body">
+        <div class="ops"><button data-o="up">⬆ بالاتر</button><button data-o="down">⬇ پایین‌تر</button><button data-o="add">➕ مرحله بعد از این</button><button data-o="del">🗑 حذف مرحله</button></div>
+        <label class="note">متن مرحله (همین متن در راهنما نوشته می‌شود؛ **پررنگ** و [لینک](../CODE) مجاز است)</label>
+        <textarea class="tx" rows="3"></textarea>
+        <div class="drop">عکس این مرحله را بچسبانید (Ctrl+V) یا <label class="btn">انتخاب عکس<input type="file" accept="image/*" hidden></label>
+          <div class="note old"></div></div>
+        <div class="editor" hidden>
+          <div class="tools">
+            <button data-t="arrow" class="on">➡️ فلش</button><button data-t="badge">① شماره</button><button data-t="box">▭ کادر</button><button data-t="blur">▨ تار کردن</button>
+            <button data-a="undo">↩ برگرداندن</button><button data-a="remove">🗑 حذف عکس</button>
+          </div>
+          <canvas></canvas>
+        </div>
+        <div class="meta">
+          <div class="row"><label>توضیح عکس (alt)</label><input type="text" class="alt" placeholder="مثلاً: صفحه ورود سامانه با دکمه ورود"></div>
+          <div class="row"><select class="ht"><option value="">بدون نکته</option><option value="tip">💡 نکته</option><option value="danger">⚠️ هشدار</option></select><input type="text" class="hx" placeholder="متن نکته یا هشدار"></div>
+        </div>
+      </div>`;
+    const prevEl = $('p', el), tx = $('.tx', el);
+    prevEl.textContent = plain(s.raw); tx.value = s.raw;
+    tx.oninput = (e) => { writeLine(s, e.target.value); prevEl.textContent = plain(s.raw); };
+    $$('.ops button', el).forEach((b) => b.onclick = () => { const i = guide.steps.indexOf(s); ({ up: () => moveStep(i, -1), down: () => moveStep(i, 1), add: () => addStep(i), del: () => delStep(i) })[b.dataset.o](); });
+    $('.alt', el).value = s.alt; $('.ht', el).value = s.hintType; $('.hx', el).value = s.hintText;
+    $('.old', el).textContent = s.oldImage ? `در پروژه عکس دارد (${s.oldImage}). عکس جدید جایگزین آن می‌شود؛ اگر عکس نگذارید همان می‌ماند.` : '';
+    $('.alt', el).oninput = (e) => { s.alt = e.target.value; };
+    $('.ht', el).onchange = (e) => { s.hintType = e.target.value; };
+    $('.hx', el).oninput = (e) => { s.hintText = e.target.value; };
+    $('.head', el).onclick = () => select(s);
+    $('input[type=file]', el).onchange = (e) => { if (e.target.files[0]) { select(s); setImage(s, e.target.files[0]); } };
+    wireEditor(s);
+    if (s.base) { const cv = $('canvas', el); cv.width = s.base.width; cv.height = s.base.height; $('.drop', el).hidden = true; $('.editor', el).hidden = false; redraw(s); }
+    host.append(el);
+  }
+  $('#exportBox').hidden = false; $('#progressBox').hidden = false;
+  select(guide.steps.includes(prev) ? prev : guide.steps[0]); refresh();
+}
+function select(s) { selected = s; guide.steps.forEach((x) => x.el.classList.toggle('sel', x === s)); }
+function refresh() {
+  const withImg = guide.steps.filter((s) => s.base || s.oldImage).length, n = guide.steps.length;
+  $('#barFill').style.width = (100 * withImg / n) + '%';
+  $('#progressText').textContent = `مراحل با عکس: ${toFa(withImg)} از ${toFa(n)}` + (withImg === n ? ' — کامل ✅' : '');
+  for (const s of guide.steps) $('.dot', s.el).textContent = s.base || s.oldImage ? '🖼' : '';
+}
+
+// ---------- متن کامل، عکس‌های دسته‌ای، steps.yml ----------
+$('#applyBody').onclick = () => {
+  const lines = $('#bodyTa').value.replace(/\r\n/g, '\n').split('\n'), ps = parseSteps(lines);
+  if (!ps.length) { $('#bodyMsg').textContent = '⚠️ زیر سرفصل «مراحل» هیچ مرحله‌ای نیست؛ تغییر اعمال نشد.'; return; }
+  const lost = guide.steps.slice(ps.length).filter((s) => s.base || s.oldImage).length;
+  if (lost && !confirm(`${toFa(lost)} مرحله با عکس حذف می‌شود. ادامه می‌دهید؟`)) return;
+  guide.lines = lines; guide.steps.length = Math.min(guide.steps.length, ps.length);
+  while (guide.steps.length < ps.length) guide.steps.push(blankStep());
+  reindex(); render(); $('#bodyMsg').textContent = `✅ اعمال شد (${toFa(ps.length)} مرحله).`;
+};
+const nat = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+async function bulkImages(files) {
+  const msg = $('#bulkMsg'); let used = 0;
+  if (files.every((f) => /^step-(\d+)/i.test(f.name))) {
+    for (const f of files) { const s = guide.steps[+f.name.match(/^step-(\d+)/i)[1] - 1]; if (s) { await setImage(s, f); used++; } }
+  } else {
+    const start = Math.max(0, guide.steps.indexOf(selected));
+    for (let k = 0; k < files.length; k++) {
+      let s = guide.steps[start + k];
+      if (!s && $('#autoNew').checked) { addStep(guide.steps.length - 1); s = guide.steps[start + k]; }
+      if (s) { await setImage(s, files[k]); used++; }
+    }
+  }
+  msg.textContent = `✅ ${toFa(used)} عکس از ${toFa(files.length)} جا گرفت.` + (used < files.length ? ' بقیه جا نداشتند (تیک «مرحله تازه بساز» را بزنید).' : '') + ' توضیح (alt) هر عکس و تار کردن اطلاعات شخصی را فراموش نکنید.';
+}
+$('#multiImg').onchange = async (e) => { if (guide && e.target.files.length) await bulkImages([...e.target.files].sort(nat)); e.target.value = ''; };
+$('#ymlIn').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f || !guide) return;
+  let k = 0; for (const it of parseExisting(await f.text())) {
+    const s = guide.steps[it.n - 1]; if (!s) continue;
+    if (it.alt && !s.alt) { s.alt = it.alt; k++; }
+    if (it.hint?.text && !s.hintType) { s.hintType = it.hint.type; s.hintText = it.hint.text; }
+  }
+  render(); $('#bulkMsg').textContent = `✅ توضیح و نکته ${toFa(k)} مرحله پر شد؛ بخوانید و درست کنید.`; e.target.value = '';
+};
+
+// ---------- عکس و ابزارها ----------
+async function setImage(s, blob) {
+  const bmp = await createImageBitmap(blob);
+  const k = Math.min(1, MAXW / bmp.width), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  s.base = c; s.ops = [];
+  const cv = $('canvas', s.el); cv.width = c.width; cv.height = c.height;
+  $('.drop', s.el).hidden = true; $('.editor', s.el).hidden = false;
+  redraw(s); refresh();
+}
+function drawOp(ctx, op, W) {
+  const lw = Math.max(5, W / 180), red = '#e11d48';
+  ctx.lineWidth = lw; ctx.strokeStyle = red; ctx.fillStyle = red; ctx.lineCap = 'round';
+  if (op.t === 'arrow') {
+    const a = Math.atan2(op.y2 - op.y1, op.x2 - op.x1), h = lw * 4;
+    ctx.beginPath(); ctx.moveTo(op.x1, op.y1); ctx.lineTo(op.x2, op.y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(op.x2, op.y2); ctx.lineTo(op.x2 - h * Math.cos(a - .45), op.y2 - h * Math.sin(a - .45));
+    ctx.lineTo(op.x2 - h * Math.cos(a + .45), op.y2 - h * Math.sin(a + .45)); ctx.closePath(); ctx.fill();
+  } else if (op.t === 'box') {
+    ctx.strokeRect(op.x, op.y, op.w, op.h);
+  } else if (op.t === 'badge') {
+    const r = W / 34; ctx.beginPath(); ctx.arc(op.x, op.y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${r * 1.2}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(toFa(op.k), op.x, op.y + 1);
+  } else if (op.t === 'blur') {
+    const x = Math.max(0, Math.round(op.x)), y = Math.max(0, Math.round(op.y));
+    const w = Math.min(ctx.canvas.width - x, Math.round(op.w)), h = Math.min(ctx.canvas.height - y, Math.round(op.h));
+    if (w < 2 || h < 2) return;
+    const bs = Math.max(14, Math.round(Math.min(w, h) / 3)), t = document.createElement('canvas');
+    t.width = Math.max(1, Math.floor(w / bs)); t.height = Math.max(1, Math.floor(h / bs));
+    const tc = t.getContext('2d'); tc.drawImage(ctx.canvas, x, y, w, h, 0, 0, t.width, t.height);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(t, 0, 0, t.width, t.height, x, y, w, h); ctx.imageSmoothingEnabled = true;
+  }
+}
+function redraw(s, extra) {
+  const cv = $('canvas', s.el), ctx = cv.getContext('2d');
+  ctx.drawImage(s.base, 0, 0);
+  for (const op of s.ops) drawOp(ctx, op, cv.width);
+  if (extra) drawOp(ctx, extra, cv.width);
+}
+function wireEditor(s) {
+  const el = s.el, cv = $('canvas', el); let tool = 'arrow', start = null;
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+  const make = (p) => tool === 'arrow' ? { t: 'arrow', x1: start.x, y1: start.y, x2: p.x, y2: p.y }
+    : { t: tool, x: Math.min(start.x, p.x), y: Math.min(start.y, p.y), w: Math.abs(p.x - start.x), h: Math.abs(p.y - start.y) };
+  $$('.tools button', el).forEach((b) => b.onclick = () => {
+    if (b.dataset.t) { tool = b.dataset.t; $$('.tools button[data-t]', el).forEach((x) => x.classList.toggle('on', x === b)); }
+    else if (b.dataset.a === 'undo') { s.ops.pop(); redraw(s); }
+    else if (b.dataset.a === 'remove') { s.base = null; s.ops = []; $('.drop', el).hidden = false; $('.editor', el).hidden = true; refresh(); }
+  });
+  cv.onpointerdown = (e) => {
+    select(s); const p = pos(e);
+    if (tool === 'badge') { s.ops.push({ t: 'badge', x: p.x, y: p.y, k: s.ops.filter((o) => o.t === 'badge').length + 1 }); redraw(s); return; }
+    start = p; cv.setPointerCapture(e.pointerId);
+  };
+  cv.onpointermove = (e) => { if (start) redraw(s, make(pos(e))); };
+  cv.onpointerup = (e) => {
+    if (!start) return; const op = make(pos(e)); start = null;
+    const big = op.t === 'arrow' ? Math.hypot(op.x2 - op.x1, op.y2 - op.y1) > 12 : op.w > 8 && op.h > 8;
+    if (big) s.ops.push(op); redraw(s);
+  };
+}
+function $$(s, r = document) { return [...r.querySelectorAll(s)]; }
+window.addEventListener('paste', (e) => {
+  if (!guide) return;
+  const f = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'))?.getAsFile();
+  if (f) { e.preventDefault(); setImage(selected || guide.steps[0], f); }
+});
+$('#mdFile').onchange = async (e) => { const f = e.target.files[0]; if (f) loadMd(await f.text()); };
+
+// ---------- خروجی zip ----------
+function crc32(buf) {
+  let t = crc32.t; if (!t) { t = crc32.t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+  let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = t[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const n = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(12, 0x21, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, n.length, true);
+    parts.push(new Uint8Array(lh.buffer), n, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, n.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), n); off += 30 + n.length + sz;
+  }
+  const cs = central.reduce((a, p) => a + p.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cs, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+const q = (v) => JSON.stringify(v);
+async function exportZip() {
+  const msg = $('#msg'); msg.className = 'note'; msg.textContent = '';
+  const problems = [];
+  for (const s of guide.steps) {
+    const hasImg = s.base || s.oldImage;
+    if (hasImg && s.alt.trim().length < 3) problems.push(`مرحله ${toFa(s.n)}: توضیح عکس (alt) را بنویسید.`);
+    if (!plain(s.raw)) problems.push(`مرحله ${toFa(s.n)}: متن مرحله خالی است.`);
+    if (s.raw.includes('مرحله جدید: توضیح')) problems.push(`مرحله ${toFa(s.n)}: متن مرحله تازه را بنویسید.`);
+    if (s.hintType && s.hintText.trim().length < 3) problems.push(`مرحله ${toFa(s.n)}: متن نکته خالی است.`);
+    if (!s.hintType && s.hintText.trim()) problems.push(`مرحله ${toFa(s.n)}: نوع نکته (💡/⚠️) را انتخاب کنید.`);
+  }
+  if (!$('#privacy').checked) problems.push('تیک «اطلاعات شخصی تار شده» را بزنید.');
+  if (problems.length) { msg.className = 'note warn'; msg.innerHTML = problems.map((p) => '• ' + p).join('<br>'); return; }
+
+  const files = [], yaml = [];
+  for (const s of guide.steps) {
+    let image = '';
+    if (s.base) {
+      const cv = $('canvas', s.el), blob = await new Promise((r) => cv.toBlob(r, 'image/webp', 0.82));
+      const name = String(s.n).padStart(2, '0') + '.webp';
+      files.push({ name: `${guide.code}/steps/${name}`, data: new Uint8Array(await blob.arrayBuffer()) }); image = `./steps/${name}`;
+    } else if (s.oldImage) image = s.oldImage;
+    if (!image && !s.hintType) continue;
+    yaml.push(`  - n: ${s.n}`);
+    if (image) { yaml.push(`    image: ${q(image)}`); yaml.push(`    alt: ${q(s.alt.trim())}`); }
+    if (s.hintType) { yaml.push('    hint:'); yaml.push(`      type: ${s.hintType}`); yaml.push(`      text: ${q(s.hintText.trim())}`); }
+  }
+  // فرانت‌مَتر: بلوک steps قدیمی حذف و بلوک تازه در انتها گذاشته می‌شود
+  const lines = guide.fm.split('\n'), keep = []; let skip = false;
+  for (const l of lines) { if (l.startsWith('steps:')) { skip = true; continue; } if (skip && /^\S/.test(l)) skip = false; if (!skip) keep.push(l); }
+  const body = bodyText();
+  const fm = keep.concat(yaml.length ? ['steps:', ...yaml] : []).join('\n');
+  files.push({ name: `${guide.code}/index.md`, data: new TextEncoder().encode(`---\n${fm}\n---\n${body}`) });
+
+  const a = document.createElement('a'); a.href = URL.createObjectURL(makeZip(files)); a.download = `${guide.code}-steps.zip`; document.body.append(a); a.click(); a.remove();
+  const total = guide.steps.length, withImg = guide.steps.filter((s) => s.base || s.oldImage).length;
+  msg.textContent = `✅ ${guide.code}-steps.zip ساخته شد (${toFa(files.length - 1)} عکس). ` + (withImg === total
+    ? `همه مرحله‌ها عکس دارند. اگر خودتان مراحل را انجام داده‌اید: npm run quality -- set ${guide.code} verified-visual`
+    : 'بعد از کپی در پروژه: npm run validate');
+}
+$('#exportBtn').onclick = exportZip;
+</script>
+</body>
+</html>

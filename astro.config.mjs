@@ -5,6 +5,7 @@ import remarkDirective from 'remark-directive';
 import remarkBreaks from 'remark-breaks';
 import remarkCallouts from './src/plugins/remark-callouts.mjs';
 import remarkGuideLinks from './src/plugins/remark-guide-links.mjs';
+import rehypeGuideSteps from './src/plugins/rehype-guide-steps.mjs';
 import site from './src/data/site.json' with { type: 'json' };
 
 const { githubUser, repo, customDomain } = site.domain;
@@ -24,5 +25,5 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   integrations: [sitemap({ filter: (page) => !page.includes('/search/') })],
-  markdown: { remarkPlugins: [remarkBreaks, remarkDirective, remarkCallouts, [remarkGuideLinks, { base }]] },
+  markdown: { remarkPlugins: [remarkBreaks, remarkDirective, remarkCallouts, [remarkGuideLinks, { base, features: site.features ?? {} }]], rehypePlugins: [rehypeGuideSteps] },
 });

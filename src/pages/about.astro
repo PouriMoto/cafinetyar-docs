@@ -1,9 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
+import { enabledMessengers, loc, service, routeLinks, telHref } from '../utils';
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: `درباره ${site.name}`, inLanguage: 'fa', description: site.description }];
 ---
-<Base title="درباره ما" description="معرفی کافی نت یار و راه‌های ارتباط با ما.">
-  <div class="wrap section prose"><h1>درباره کافی نت یار</h1>
+<Base title="درباره ما و تماس" description={`کافی نت یار کارهای اینترنتی شما را آنلاین برای همه شهرها و حضوری در ${service.inPersonCity} انجام می‌دهد. راه‌های تماس، آدرس و مسیریابی.`} jsonLd={jsonLd}>
+  <div class="wrap section prose">
+    <h1>درباره کافی نت یار</h1>
     <p>{site.description}</p>
-    <p>تماس: <a href={`tel:+98${site.contact.phone.slice(1)}`}>{site.contact.phoneDisplay}</a> · شناسه: @{site.contact.handle}</p></div>
+
+    <h2>چطور به شما کمک می‌کنیم؟</h2>
+    <ul>
+      <li><b>خودتان انجام دهید:</b> برای هر کار، راهنمای گام‌به‌گام و تصویری با مدارک لازم و نکات خطاهای رایج.</li>
+      <li><b>آنلاین به ما بسپارید ({service.remoteLine.replace('انجام آنلاین کار شما برای ', '')}):</b> تماس می‌گیرید، مدارک را می‌فرستید و ما کار را از راه دور انجام می‌دهیم.</li>
+      <li><b>حضوری در {service.inPersonCity}:</b> کارهایی مثل پرینت، کپی، اسکن و لمینت را حضوری انجام می‌دهیم. خدمات حضوری فقط در {service.inPersonCity} است.</li>
+    </ul>
+
+    <h2 id="contact">تماس و آدرس</h2>
+    <p>شماره تماس: <a href={telHref}>{site.contact.phoneDisplay}</a> · شناسه: @{site.contact.handle}</p>
+    <p>شهر: {loc.city}، {loc.province}{loc.address ? ` — ${loc.address}` : ''}{loc.hours ? ` · ساعت کار: ${loc.hours}` : ''}</p>
+    <div class="cta-row">
+      {enabledMessengers.map((m) => <a class={m.id === 'call' ? 'btn' : 'btn ghost'} href={m.url} rel="noopener" target={m.id === 'call' ? undefined : '_blank'}>{m.label}</a>)}
+      {routeLinks.map((r, i) => <a class={i === 0 ? 'btn gold' : 'btn ghost'} href={r.href} target={r.id === 'geo' ? undefined : '_blank'} rel="noopener"><Icon name="route" />{r.label}</a>)}
+    </div>
+  </div>
 </Base>

@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import HubHero from '../../components/HubHero.astro';
+import groups from '../../data/law-groups.json';
+import { url } from '../../utils';
+const all = (await getCollection('laws', (l) => !l.data.draft)).sort((a, b) => a.data.code.localeCompare(b.data.code));
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'قوانین کاربردی', inLanguage: 'fa',
+  hasPart: all.map((l) => ({ '@type': 'Article', name: l.data.title, url: new URL(url(`/laws/${l.id}/`), Astro.site).href })) }];
+---
+<Base title="قوانین کاربردی؛ توضیح ساده ماده‌ها و قانون‌ها" description="مهم‌ترین قوانین و ماده‌هایی که در کارهای اینترنتی (مالیات، چک، بیمه، دادگاه، قرارداد) به کارتان می‌آید؛ به زبان ساده و با کد پیگیری." jsonLd={jsonLd}>
+  <div class="wrap page">
+    <HubHero hub="laws" eyebrow={`${all.length} قانون و ماده`} title="قوانین کاربردی" lead="هر قانون یا ماده یک کد دارد (مثل LAW-TAX-186) و به راهنماهای مربوط وصل است. توضیح‌ها ساده‌اند و جای مشاوره حقوقی را نمی‌گیرند." />
+    <p class="muted-line">ساختار کد: <bdi class="code">LAW-اختصار</bdi> برای کل قانون و <bdi class="code">LAW-اختصار-شماره</bdi> برای یک ماده.</p>
+    {groups.map((g) => {
+      const items = all.filter((l) => l.data.group === g.key);
+      return items.length > 0 && (
+        <section class={`law-group tone tone-${g.tone}`}>
+          <h2><span class="ic"><Icon name={g.ti} /></span>{g.title}</h2>
+          <ul class="law-list">{items.map((l) => (
+            <li><a href={url(`/laws/${l.id}/`)}><bdi class="code">{l.data.code}</bdi><b>{l.data.title}</b><small>{l.data.description}</small></a></li>
+          ))}</ul>
+        </section>
+      );
+    })}
+  </div>
+</Base>

@@ -7,7 +7,8 @@ export async function GET() {
   for (const x of g) {
     parts.push('---', '', `# ${x.data.title}`, '',
       `- کد: ${x.data.code}`, `- دسته: ${title[x.data.category] ?? x.data.category}`,
-      ...(x.data.portal ? [`- سامانه: ${x.data.portal}`] : []), `- آدرس: ${absUrl(`/guides/${x.id}/`)}`, '', cleanMd(x.body), '');
+      ...(x.data.portal ? [`- سامانه: ${x.data.portal}`] : []), `- آدرس: ${absUrl(`/guides/${x.id}/`)}`, '', ...(x.data.quickAnswer ? [`**پاسخ کوتاه:** ${x.data.quickAnswer}`, ''] : []), cleanMd(x.body), '',
+      ...(x.data.faq.length ? ['## سؤال‌های متداول', '', ...x.data.faq.flatMap((f) => [`**${f.q}**`, f.a, ''])] : []));
   }
   return text(parts.join('\n'));
 }

@@ -1,0 +1,69 @@
+---
+import { hrefOn } from '../features';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.webp';
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+import SocialIcon from './SocialIcon.astro';
+import { url, enabledMessengers, loc, service, routeLinks, telHref, landlineHref, addressMapHref, fullAddress } from '../utils';
+const en = site.trust.enamad;
+const hasEnamad = !!(en.id && en.code);
+const enamadHref = `https://trustseal.enamad.ir/?id=${en.id}&Code=${en.code}`;
+const enamadImg = `https://trustseal.enamad.ir/logo.aspx?id=${en.id}&Code=${en.code}`;
+const otherBadges = (site.trust.other ?? []) as { label: string; href: string; img: string }[];
+const hasTrust = hasEnamad || otherBadges.length > 0;
+const social = [...enabledMessengers, { id: 'landline', label: 'تلفن ثابت', url: landlineHref }];
+const order = ['whatsapp', 'telegram', 'bale', 'eitaa', 'rubika', 'instagram', 'call', 'landline'];
+social.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="ft-grid">
+      <section class="ft-col ft-about" aria-label="درباره کافی نت یار">
+        <a class="ft-brand" href={url('/')}><Image src={logo} alt={site.name} width={88} height={80} /><span>{site.name}</span></a>
+        <p class="ft-desc">{site.tagline}. {service.remoteLine}؛ {service.inPersonLine}.</p>
+      </section>
+
+      {site.footer.groups.map((g) => (
+        <nav class="ft-col" aria-label={g.title}>
+          <h3>{g.title}</h3>
+          <ul>{g.links.filter((l) => hrefOn(l.href)).map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}</ul>
+        </nav>
+      ))}
+
+      <section class="ft-col ft-contact" aria-label="آدرس و تماس">
+        <h3>آدرس و تماس</h3>
+        <ul>
+          <li><Icon name="map-pin" /><a href={addressMapHref} target="_blank" rel="noopener">{fullAddress}</a></li>
+          <li><Icon name="device-mobile" /><a href={telHref}>{site.contact.phoneDisplay}</a></li>
+          <li><Icon name="phone" /><a href={landlineHref}>{site.contact.landlineDisplay}</a></li>
+          {loc.hours && <li><Icon name="clock" /><span>{loc.hours}</span></li>}
+        </ul>
+        {routeLinks.length > 0 && (
+          <p class="ft-routes">{routeLinks.map((r) => <a href={r.href} target={r.id === 'geo' ? undefined : '_blank'} rel="noopener"><Icon name="route" />{r.label}</a>)}</p>
+        )}
+      </section>
+    </div>
+
+    <div class="ft-social" aria-label="راه‌های ارتباط با ما">
+      {social.map((m) => (
+        <a class={`ft-soc ft-soc-${m.id}`} href={m.url} target={m.id === 'call' || m.id === 'landline' ? undefined : '_blank'} rel="noopener" aria-label={m.label} title={m.label}>
+          <SocialIcon id={m.id} label={m.label} /><span>{m.label}</span>
+        </a>
+      ))}
+    </div>
+
+    {hasTrust && (
+      <div class="ft-trust" aria-label="نمادهای اعتماد">
+        {hasEnamad && (
+          <a href={enamadHref} target="_blank" rel="noopener" referrerpolicy="origin" title="نماد اعتماد الکترونیکی">
+            <img referrerpolicy="origin" src={enamadImg} alt="نماد اعتماد الکترونیکی" width="96" height="112" loading="lazy" {...{ code: en.code }} />
+          </a>
+        )}
+        {otherBadges.map((b) => <a href={b.href} target="_blank" rel="noopener"><img src={b.img} alt={b.label} width="96" height="112" loading="lazy" /></a>)}
+      </div>
+    )}
+
+    <p class="ft-note">راهنماها بر اساس اطلاعات سال {site.year} نوشته شده‌اند؛ قبل از اقدام، سامانه رسمی را هم ببینید. قیمت خدمات تغییر می‌کند، برای قیمت روز تماس بگیرید.</p>
+  </div>
+</footer>
