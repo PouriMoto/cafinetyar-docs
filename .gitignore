@@ -19,3 +19,6 @@ drafts/
 Thumbs.db
 .vscode/
 .idea/
+
+# گزارش تولیدشده‌ی npm run review -- --md
+docs/review-report.md

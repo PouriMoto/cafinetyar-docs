@@ -1,7 +1,7 @@
 {
   "name": "cafinetyar",
   "type": "module",
-  "version": "0.23.0",
+  "version": "0.33.1",
   "private": true,
   "scripts": {
     "dev": "astro dev",
@@ -22,6 +22,7 @@
     "steps": "node scripts/content-tool.mjs steps",
     "quality": "node scripts/content-tool.mjs quality",
     "features": "node scripts/features.mjs",
+    "shoot:manual": "node scripts/shoot.mjs --manual",
     "shoot": "node scripts/shoot.mjs",
     "targets": "node scripts/make_targets.mjs",
     "frames": "node scripts/frames.mjs",
@@ -29,18 +30,26 @@
     "dashboard": "node dashboard/core/server.mjs",
     "dashboard:setup": "node dashboard/core/setup.mjs",
     "dashboard:test": "node --test dashboard/test/e2e.test.mjs",
-    "postinstall": "node dashboard/core/setup.mjs --quiet"
+    "postinstall": "node -e \"if(require('fs').existsSync('dashboard/core/setup.mjs'))require('child_process').execSync('node dashboard/core/setup.mjs --quiet',{stdio:'inherit'})\""
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",
     "astro": "^5.1.0",
     "remark-breaks": "^4.0.0",
     "remark-directive": "^4.0.0",
-    "unist-util-visit": "^5.2.0"
+    "unist-util-visit": "^5.2.0",
+    "js-yaml": "^4.3.0",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@iconify-json/tabler": "^1.2.50",
     "cheerio": "^1.0.0",
     "playwright": "^1.49.0"
+  },
+  "overrides": {
+    "sharp": "$sharp"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }
