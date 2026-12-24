@@ -62,13 +62,33 @@ for (const c of todo) if (!guides[c]) { console.error(`راهنمای ${c} در 
 
 const mobile = flag('--mobile');
 const vp = mobile ? { width: 400, height: 800 } : (cfg.viewport ?? { width: 1280, height: 760 });
-const launch = { headless: true };
+const manual = process.argv.includes('--manual'); // مرورگر دیده می‌شود تا کپچا/پیامک را خودتان حل کنید
+const launch = { headless: !manual };
 if (process.env.PLAYWRIGHT_CHROMIUM_PATH) launch.executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
 const browser = await pw.chromium.launch(launch);
 const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1.5, locale: 'fa-IR', timezoneId: 'Asia/Tehran', isMobile: mobile, hasTouch: mobile });
 const page = await ctx.newPage();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+// حالت دستی: دکمه‌ی شناور؛ بعد از هر بارگذاری صفحه دوباره ساخته می‌شود
+async function waitHuman() {
+  const until = Date.now() + 10 * 60000;
+  console.log('\n⏳ در مرورگر بازشده ورود/کپچا/پیامک را انجام دهید، به صفحه‌ی موردنظر بروید و «عکس بگیر» را بزنید');
+  while (Date.now() < until) {
+    const act = await page.evaluate(() => {
+      if (!document.getElementById('__go')) {
+        const box = document.createElement('div'); box.id = '__go'; box.style.cssText = 'position:fixed;bottom:12px;left:12px;z-index:2147483647;display:flex;gap:8px';
+        for (const [v, t] of [['shot', 'عکس بگیر'], ['skip', 'رد کردن']]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'padding:12px 18px;border:0;border-radius:10px;color:#fff;font:700 15px sans-serif;background:' + (v === 'shot' ? '#1e40af' : '#64748b'); b.onclick = () => { box.dataset.act = v; }; box.append(b); }
+        document.body.append(box);
+      }
+      return document.getElementById('__go').dataset.act ?? '';
+    }).catch(() => '');
+    if (act) { await page.evaluate(() => document.getElementById('__go')?.remove()); return act === 'shot'; }
+    await sleep(700);
+  }
+  return false;
+}
 
 // تار کردن فیلدها و رقم‌های بلند + برداشتن موارد مزاحم + کادر شماره‌دار
 async function prepare(step) {
@@ -110,8 +130,9 @@ for (const code of todo) {
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
       if (s.waitFor) await page.waitForSelector(s.waitFor, { timeout: 10000 });
       const blocked = await page.evaluate(() => !!document.querySelector('input[type=password], img[src*=captcha i], [class*=captcha i], iframe[src*=recaptcha]'));
-      if (blocked) { console.log('⏭️  رمز عبور/کپچا دارد؛ این مرحله را دستی بگیرید'); failed++; continue; }
-      if (s.click) { await page.click(s.click, { timeout: 5000 }); await sleep(600); }
+      if (manual) { if (!await waitHuman()) { console.log('⏭️  رد شد'); continue; } }
+      else if (blocked) { console.log('⏭️  رمز عبور/کپچا دارد؛ «عکس خودکار با حل دستی» را اجرا کنید'); failed++; continue; }
+      if (s.click && !manual) { await page.click(s.click, { timeout: 5000 }); await sleep(600); }
       await sleep(s.delay ?? 500);
       await prepare(s);
       const shotOpts = { type: 'png', fullPage: !!s.fullPage };

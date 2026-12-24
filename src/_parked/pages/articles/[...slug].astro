@@ -1,4 +1,5 @@
 ---
+import { toIsoDate } from '../../lib-date.mjs';
 import { Image } from 'astro:assets';
 import GuideVideo from '../../components/GuideVideo.astro';
 import Attachments from '../../components/Attachments.astro';
@@ -25,7 +26,7 @@ const laws = (await getCollection('laws', (x) => !x.data.draft && d.laws.include
 const rel = (await getCollection('articles', (x) => !x.data.draft && (d.related.includes(x.id) || x.data.related.includes(entry.id)) && x.id !== entry.id));
 const pageUrl = absUrl(`/articles/${entry.id}/`);
 const jsonLd: any[] = [
-  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, inLanguage: 'fa', dateModified: d.updated, identifier: d.code, educationalLevel: d.level,
+  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, inLanguage: 'fa', dateModified: toIsoDate(d.updated), identifier: d.code, educationalLevel: d.level,
     author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name }, mainEntityOfPage: pageUrl },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'مقاله‌ها', item: absUrl('/articles/') }, { '@type': 'ListItem', position: 2, name: d.title, item: pageUrl }] },

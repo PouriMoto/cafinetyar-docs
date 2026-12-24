@@ -41,3 +41,6 @@ export function videoLd(v: any, fallbackDesc: string, pageUrl: string, posterAbs
   if (v.provider === 'aparat') o.embedUrl = aparatEmbed(v.id); else if (mp4Abs) o.contentUrl = mp4Abs;
   return o;
 }
+
+/** JSON-LD امن: «<» گریز داده می‌شود تا متنی مثل </script> از تگ بیرون نزند */
+export const ld = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');

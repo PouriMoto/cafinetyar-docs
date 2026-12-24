@@ -6,7 +6,7 @@ const plain = (s) => s.replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/
 export function stepsOf(body = '') {
   const out = [];
   let inSteps = false;
-  for (const line of body.split('\n')) {
+  for (const line of body.split(/\r?\n/)) {
     if (/^##\s/.test(line)) inSteps = /مراحل/.test(line);
     if (!inSteps) continue;
     const num = line.match(/^\d+\.\s+(.*)$/);

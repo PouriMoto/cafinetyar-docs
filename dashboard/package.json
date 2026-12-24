@@ -1,0 +1,19 @@
+{
+  "name": "cafinetyar-dashboard",
+  "version": "0.33.0",
+  "private": true,
+  "type": "module",
+  "description": "داشبورد مدیریت محتوای کافی‌نت‌یار (بدون وابستگی؛ فقط Node.js 20 به بالا)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node core/server.mjs",
+    "setup": "node core/setup.mjs",
+    "postinstall": "node core/setup.mjs --quiet",
+    "test": "node --test test/"
+  },
+  "cafinetyar": {
+    "supportsProjectSchema": 1
+  }
+}

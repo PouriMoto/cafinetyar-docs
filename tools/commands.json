@@ -136,6 +136,11 @@
           "note": "یک‌بار: npx playwright install chromium. صفحه رمزدار/کپچا رد می‌شود"
         },
         {
+          "script": "shoot:manual",
+          "what": "مرورگر دیده می‌شود؛ کپچا/پیامک را خودتان حل می‌کنید و «عکس بگیر» را می‌زنید",
+          "example": "npm run shoot:manual -- VEH-001"
+        },
+        {
           "script": "frames",
           "what": "از فیلم ضبط‌شده صفحه، با هر تغییر صفحه یک عکس بیرون می‌کشد",
           "example": "npm run frames -- فیلم.mp4 VEH-001  ·  --sens 0.05  ·  --every 3  ·  --max 25",

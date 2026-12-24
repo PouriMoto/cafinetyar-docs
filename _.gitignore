@@ -1,0 +1,31 @@
+node_modules
+dist
+.astro
+.env
+scraped/*
+!scraped/.gitkeep
+drafts/shots/
+
+# داشبورد: داده‌ی شخصی (رمزهای هش‌شده، توکن گیت‌هاب، لاگ، نسخه‌های پشتیبان، فیلم‌ها)؛ هرگز در گیت نباشد
+dashboard/.data/
+drafts/
+
+# فایل‌های موقت و محلی
+.env.*
+!.env.example
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# گزارش تولیدشده‌ی npm run review -- --md
+docs/review-report.md
+
+# داشبورد فقط روی کامپیوتر خود شما می‌ماند
+/dashboard/
+/Start-Dashboard.bat
+/start-dashboard.command
+/docs/DASHBOARD-GUIDE.md
+/docs/DASHBOARD-TEST-CHECKLIST.md

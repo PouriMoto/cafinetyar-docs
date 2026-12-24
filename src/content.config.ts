@@ -1,6 +1,9 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+// تاریخ بدون گیومه در فایل‌های دستی یا قدیمی هم پذیرفته شود
+const dateText = (schema: z.ZodTypeAny) => z.preprocess((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v), schema);
+
 // هر خدمت: src/content/guides/<دسته>/<کد>/index.md  (تصاویر کنار همان فایل)
 const guides = defineCollection({
   loader: glob({
@@ -21,7 +24,7 @@ const guides = defineCollection({
       status: z.string().default('Ready'),
       cover: image().optional(),
       coverAlt: z.string().optional(),
-      updated: z.string().optional(),
+      updated: dateText(z.string().optional()),
       related: z.array(z.string()).default([]),
       // --- نشست ۹: ساختار کاربرمحور / AEO ---
       seoTitle: z.string().optional(),                        // عنوان تگ <title> (اگر خالی باشد title)
@@ -49,7 +52,7 @@ const guides = defineCollection({
         title: z.string().min(3),
         description: z.string().optional(),
         duration: z.string().regex(/^PT(\d+H)?(\d+M)?(\d+S)?$/).optional(), // مثل PT2M30S
-        uploaded: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),                  // تاریخ میلادی مثل 2026-12-20
+        uploaded: dateText(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),                  // تاریخ میلادی مثل 2026-12-20
         poster: image().optional(),                                // تصویر پوستر (برای پیش‌نمایش و سئو)
       }).refine((v) => (v.provider === 'aparat' ? !!v.id : !!v.src), { message: 'آپارات: id لازم است؛ mp4: src لازم است' }).optional(),
       // 🟢 verified-visual تاییدشده و تصویری · 🟡 verified-text تاییدشده و متنی · 🔴 draft پیش‌نویس (پیش‌فرض)
@@ -77,9 +80,11 @@ const laws = defineCollection({
         title: z.string().min(3),
         description: z.string().optional(),
         duration: z.string().regex(/^PT(\d+H)?(\d+M)?(\d+S)?$/).optional(), // مثل PT2M30S
-        uploaded: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),                  // تاریخ میلادی مثل 2026-12-20
+        uploaded: dateText(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),                  // تاریخ میلادی مثل 2026-12-20
         poster: image().optional(),                                // تصویر پوستر (برای پیش‌نمایش و سئو)
       }).refine((v) => (v.provider === 'aparat' ? !!v.id : !!v.src), { message: 'آپارات: id لازم است؛ mp4: src لازم است' }).optional(),
+    portal: z.string().optional(),
+    official: z.string().optional(),
     cover: image().optional(),
     coverAlt: z.string().optional(),
     code: z.string(),
@@ -97,7 +102,7 @@ const laws = defineCollection({
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     sourceNote: z.string().optional(),         // منبع و یادآوری تایید
     verified: z.boolean().default(false),      // تایید حقوقی شده؟
-    updated: z.string().optional(),
+    updated: dateText(z.string().optional()),
     draft: z.boolean().default(false),
   }),
 });
@@ -121,9 +126,11 @@ const articles = defineCollection({
         title: z.string().min(3),
         description: z.string().optional(),
         duration: z.string().regex(/^PT(\d+H)?(\d+M)?(\d+S)?$/).optional(), // مثل PT2M30S
-        uploaded: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),                  // تاریخ میلادی مثل 2026-12-20
+        uploaded: dateText(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),                  // تاریخ میلادی مثل 2026-12-20
         poster: image().optional(),                                // تصویر پوستر (برای پیش‌نمایش و سئو)
       }).refine((v) => (v.provider === 'aparat' ? !!v.id : !!v.src), { message: 'آپارات: id لازم است؛ mp4: src لازم است' }).optional(),
+    portal: z.string().optional(),
+    official: z.string().optional(),
     cover: image().optional(),
     coverAlt: z.string().optional(),
     code: z.string(),                                      // ART-<موضوع>-<شماره> مثل ART-JUD-001
@@ -142,7 +149,7 @@ const articles = defineCollection({
     laws: z.array(z.string()).default([]),                 // قوانین مرتبط (LAW-...)
     related: z.array(z.string()).default([]),              // مقاله‌های مرتبط (slug)
     verified: z.boolean().default(false),
-    updated: z.string().optional(),
+    updated: dateText(z.string().optional()),
     draft: z.boolean().default(false),
   }),
 });

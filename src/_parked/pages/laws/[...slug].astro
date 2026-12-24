@@ -1,4 +1,5 @@
 ---
+import { toIsoDate } from '../../lib-date.mjs';
 import { Image } from 'astro:assets';
 import GuideVideo from '../../components/GuideVideo.astro';
 import Attachments from '../../components/Attachments.astro';
@@ -22,7 +23,7 @@ const guides = (await getCollection('guides', (x) => isPublished(x) && (d.guides
 const sibling = (await getCollection('laws', (l) => !l.data.draft && l.data.group === d.group && l.id !== entry.id)).slice(0, 4);
 const pageUrl = absUrl(`/laws/${entry.id}/`);
 const jsonLd: any[] = [
-  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, inLanguage: 'fa', dateModified: d.updated,
+  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, inLanguage: 'fa', dateModified: toIsoDate(d.updated),
     author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name }, identifier: d.code, about: d.lawName, keywords: d.keywords.join('، ') },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'قوانین', item: absUrl('/laws/') }, { '@type': 'ListItem', position: 2, name: d.title, item: pageUrl }] },

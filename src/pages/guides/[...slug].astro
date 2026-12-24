@@ -1,4 +1,5 @@
 ---
+import { toIsoDate } from '../../lib-date.mjs';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import cats from '../../data/categories.json';
@@ -29,7 +30,7 @@ const related = d.related.map((c) => allGuides.find((g) => g.data.code === c)).f
 const cat = cats.find((c) => c.slug === d.category);
 const gIcon = guideIcon(d.title, cat?.ti ?? 'file-text');
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description ?? d.title, inLanguage: 'fa', dateModified: d.updated,
+  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description ?? d.title, inLanguage: 'fa', dateModified: toIsoDate(d.updated),
     author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'خانه', item: new URL(url('/'), Astro.site).href },
@@ -51,6 +52,7 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
     <div class="meta">
       <span class="chip">کد: {d.code}</span>
       {d.portal && !['General', 'عمومی'].includes(d.portal) && <span class="chip">سامانه: {d.portal}</span>}
+      {d.official && <a class="chip" href={/^https?:/.test(d.official) ? d.official : `https://${d.official}`} target="_blank" rel="noopener" dir="ltr">{d.official.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗</a>}
       {d.difficulty && <span class="chip">سختی: {d.difficulty}</span>}
       {d.timeNeeded && <span class="chip">زمان: {d.timeNeeded}</span>}
       <span class="chip delivery">{DELIVERY[d.delivery].badge}</span>

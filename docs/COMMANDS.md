@@ -47,6 +47,7 @@
 |---|---|---|
 | `npm run targets` | از متن راهنماها فهرست سامانه‌ها و مرحله‌های دارای آدرس را می‌سازد (targets.json و PORTALS.md) | `npm run targets  /  npm run targets -- --dry` |
 | `npm run shoot` | از صفحه‌های عمومی سامانه‌ها خودکار عکس می‌گیرد (تار، نقطه‌چین، کادر شماره‌دار)<br><small>💡 یک‌بار: npx playwright install chromium. صفحه رمزدار/کپچا رد می‌شود</small> | `npm run shoot -- --list`<br>`npm run shoot -- --check`<br>`npm run shoot -- VEH-001`<br>`npm run shoot -- --all`<br>`npm run shoot -- VEH-001 --mobile` |
+| `npm run shoot:manual` | مرورگر دیده می‌شود؛ کپچا/پیامک را خودتان حل می‌کنید و «عکس بگیر» را می‌زنید | `npm run shoot:manual -- VEH-001` |
 | `npm run frames` | از فیلم ضبط‌شده صفحه، با هر تغییر صفحه یک عکس بیرون می‌کشد<br><small>💡 نیاز به ffmpeg. بعد در استودیو «چند عکس پشت‌سرهم»</small> | `npm run frames -- فیلم.mp4 VEH-001`<br>`--sens 0.05`<br>`--every 3`<br>`--max 25` |
 
 ## ۵. جمع‌آوری و بازنویسی محتوا

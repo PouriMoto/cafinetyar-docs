@@ -19,6 +19,7 @@ const isAparat = video.provider === 'aparat';
       مرورگر شما پخش ویدیو را پشتیبانی نمی‌کند. <a href={mp4Url(video.src)}>دانلود ویدیو</a>
     </video>
   )}
+  {video.description && <p class="gv-note">{video.description}</p>}
   {isAparat && <p class="gv-note">با زدن دکمه پخش، ویدیو از آپارات بارگذاری می‌شود.</p>}
 </section>
 <script>

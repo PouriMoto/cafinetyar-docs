@@ -21,7 +21,7 @@
 - اگر سایت هنوز منتشر نشده باشد، تغییر آدرس هزینه ندارد. آدرس نهایی در ۱۳A تعیین می‌شود (پیشنهاد: حفظ `/cafinet-bandarabbas/`).
 
 ## کیفیت راهنما (نشست ۱۹A)
-فیلد `quality` (🟢 verified-visual، 🟡 verified-text، 🔴 draft) و کلیدهای `site.json › quality`؛ `steps` و `video` در فرانت‌مَتر راهنما. جزئیات: `docs/session-19a-guide.md`.
+فیلد `quality` (🟢 verified-visual، 🟡 verified-text، 🔴 draft) و کلیدهای `site.json › quality`؛ `steps` و `video` در فرانت‌مَتر راهنما. جزئیات: `docs/archive/session-19a-guide.md`.
 
 ## تصویر هاب‌ها
 `public/images/hubs/<کلید>.svg` (موقت) + `<کلید>.txt` (توضیح نوع عکس، اندازه، محل). تصویر واقعی را با همان نام و پسوند webp/jpg/png کنار SVG بگذارید؛ سایت خودکار آن را ترجیح می‌دهد. متن alt: `src/data/hub-images.json`. تصویر صفحه اول: `src/assets/characters/girl-square.webp`.
