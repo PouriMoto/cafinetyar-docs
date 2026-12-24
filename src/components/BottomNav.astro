@@ -3,6 +3,7 @@ import Icon from './Icon.astro';
 import SocialIcon from './SocialIcon.astro';
 import site from '../data/site.json';
 import { url, enabledMessengers, landlineHref, addressMapHref, telHref } from '../utils';
+import { hrefOn } from '../features';
 const path = Astro.url.pathname.replace(url('/'), '/');
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const m = (id: string) => enabledMessengers.find((x) => x.id === id);
@@ -16,6 +17,7 @@ const cards: { id: string; label: string; sub?: string; href: string; tone: stri
   }),
   { id: 'map', label: 'مسیریابی', sub: 'آدرس دفتر', href: addressMapHref, tone: 'amber', ext: true, icon: 'route' },
   { id: 'local', label: 'حضوری بندرعباس', sub: 'اسنپ‌پیک', href: url('/bandarabbas/'), tone: 'red', icon: 'truck-delivery' },
+  { id: 'tools', label: 'ابزارها', href: url('/tools/'), tone: 'amber', icon: 'tool' },
   { id: 'about', label: 'درباره ما', href: url('/about/'), tone: 'lime', icon: 'info-circle' },
 ];
 ---
@@ -23,7 +25,7 @@ const cards: { id: string; label: string; sub?: string; href: string; tone: stri
 <section class="sheet" id="more-sheet" aria-label="سایر" role="dialog" aria-modal="false">
   <span class="sheet-grip" aria-hidden="true"></span>
   <div class="sheet-cards">
-    {cards.map((c) => (
+    {cards.filter((c) => c.id !== 'tools' || hrefOn('/tools/')).map((c) => (
       <a class={`scard tone tone-${c.tone}`} href={c.href} target={c.ext ? '_blank' : undefined} rel={c.ext ? 'noopener' : undefined}>
         <span class="sc-ic">{c.icon ? <Icon name={c.icon} /> : <SocialIcon id={c.id} label={c.label} />}</span>
         <b>{c.label}</b>{c.sub && <small>{c.sub}</small>}
@@ -32,7 +34,7 @@ const cards: { id: string; label: string; sub?: string; href: string; tone: stri
   </div>
 </section>
 <nav class="bottom-nav" aria-label="ناوبری اصلی">
-  {site.nav.map((i) => (
+  {site.nav.filter((i) => hrefOn(i.href)).map((i) => (
     <a href={url(i.href)} class={isActive(i.href) ? 'active' : ''}><Icon name={i.icon} />{i.label}</a>
   ))}
   <button type="button" data-sheet-open aria-expanded="false" aria-controls="more-sheet"><Icon name="more" />سایر</button>

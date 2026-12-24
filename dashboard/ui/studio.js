@@ -64,8 +64,60 @@ export async function aiDialog({ type, code, title, category, mode = 'enrich', n
     box.append(h('label', {}, 'کار'), sel, h('label', {}, 'توضیح و منبع'), extra,
       manual ? h('div', { class: 'col' }, h('div', { class: 'banner info' }, 'بدون کلید API: ۱) پرامپت را کپی کنید. ۲) در هر چت هوش مصنوعی بچسبانید. ۳) پاسخ را اینجا برگردانید.'),
         h('button', { class: 'btn', onClick: async () => { try { const p = await api('POST', '/api/ai/prompt', req()); copy(`${p.system}\n\n${p.user}`); } catch (e) { errToast(e); } } }, '📋 کپی پرامپت'), paste,
-        h('button', { class: 'btn primary', onClick: async () => { try { preview((await api('POST', '/api/ai/parse', { text: paste.value })).result); } catch (e) { errToast(e); } } }, 'بررسی پاسخ'))
+        h('button', { class: 'btn primary', onClick: async () => { try { preview((await api('POST', '/api/ai/parse', { text: paste.value, mode: sel.value })).result); } catch (e) { errToast(e); } } }, 'بررسی پاسخ'))
         : h('div', { class: 'row' }, send, h('span', { class: 'muted small' }, `${m.ai.provider} · متن همین صفحه به سرویس فرستاده می‌شود و ممکن است هزینه داشته باشد.`)),
+      res);
+  });
+}
+
+// ---------- هوش مصنوعی برای بخش‌های مشخص (پرسش‌ها، سئو، بررسی کل فایل) ----------
+const PART = { seoTitle: 'عنوان تگ سئو', description: 'توضیح کوتاه', quickAnswer: 'پاسخ کوتاه بالای صفحه', faq: 'پرسش‌های متداول', title: 'عنوان', body: 'متن صفحه' };
+const PARTS = { faq: ['faq'], meta: ['seoTitle', 'description', 'quickAnswer'], audit: ['title', 'seoTitle', 'description', 'quickAnswer', 'faq', 'body'] };
+const HEAD = { faq: '✨ ساخت پرسش‌های متداول', meta: '✨ عنوان سئو، توضیح و پاسخ کوتاه', audit: '🔎 بررسی کل فایل با هوش مصنوعی' };
+
+export async function aiParts({ type, code, title, category, mode, onResult }) {
+  const m = await meta();
+  const manual = m.ai.provider === 'manual' || !m.ai.keySet;
+  modal(HEAD[mode], (box, close) => {
+    const notes = h('textarea', { rows: 3, placeholder: 'اختیاری: نکته یا متن منبع رسمی' });
+    const res = h('div', { class: 'col' });
+    const req = () => ({ type, code, title, category, mode, notes: notes.value });
+    const preview = (r) => {
+      const picks = {};
+      const rows = PARTS[mode].filter((k) => r[k]?.length).map((k) => {
+        const area = h('textarea', { rows: k === 'body' ? 14 : k === 'faq' ? 10 : 3, 'aria-label': PART[k] });
+        area.value = k === 'faq' ? r.faq.map((x) => `${x.q}\n${x.a}`).join('\n\n') : r[k];
+        // متن و عنوان فقط با انتخاب خود شما عوض می‌شوند
+        const on = h('input', { type: 'checkbox', checked: mode !== 'audit' || !['body', 'title'].includes(k), id: `pick_${k}` });
+        picks[k] = { on, area };
+        return h('div', { class: 'card col' }, h('div', { class: 'row' }, on, h('label', { for: `pick_${k}`, style: 'margin:0' }, PART[k])), area);
+      });
+      const apply = async (force) => {
+        const result = {};
+        for (const [k, p] of Object.entries(picks)) if (p.on.checked) result[k] = k === 'faq'
+          ? p.area.value.split(/\n\s*\n/).map((t) => { const [q, ...a] = t.trim().split('\n'); return { q, a: a.join(' ') }; }).filter((x) => x.q && x.a) : p.area.value;
+        if (!Object.keys(result).length) return toast('دست‌کم یک بخش را انتخاب کنید', { seconds: 3 });
+        try {
+          const x = await api('POST', `/api/item/${type}/${code}/ai-apply`, { result, force });
+          close(); await loadItems(); done(x, 'اعمال شد؛ وضعیت «پیش‌نویس» شد تا بازبینی کنید'); onResult?.();
+        } catch (e) {
+          if (e.status === 409 && !force && await confirmBox('هشدار', `${e.message} با این حال اعمال شود؟`, 'اعمال کن', true)) return apply(true);
+          if (e.status !== 409) errToast(e);
+        }
+      };
+      clear(res).append(...[
+        r.report?.length ? h('div', { class: 'banner' }, h('b', {}, 'ایرادهای پیدا شده:'), h('ul', {}, r.report.map((t) => h('li', {}, t)))) : null,
+        h('p', { class: 'hint' }, 'هر متن را می‌توانید ویرایش کنید. فقط موارد تیک‌خورده ذخیره می‌شوند.'), ...rows,
+        h('div', { class: 'actions' }, h('button', { class: 'btn primary', onClick: () => apply(false) }, 'ذخیره‌ی موارد تیک‌خورده'))].filter(Boolean));
+    };
+    const send = h('button', { class: 'btn primary' }, '🚀 ارسال به هوش مصنوعی');
+    send.onclick = async () => { send.disabled = true; clear(res).append(h('div', { class: 'row' }, h('span', { class: 'spin' }), 'در حال ساخت…')); try { preview((await api('POST', '/api/ai/generate', req())).result); } catch (e) { clear(res); errToast(e); } finally { send.disabled = false; } };
+    const paste = h('textarea', { rows: 5, dir: 'auto', placeholder: 'پاسخ هوش مصنوعی را اینجا بچسبانید' });
+    box.append(h('label', {}, 'توضیح و منبع'), notes,
+      manual ? h('div', { class: 'col' }, h('div', { class: 'banner info' }, '۱) کپی پرامپت ۲) در چت هوش مصنوعی بچسبانید ۳) پاسخ را اینجا برگردانید.'),
+        h('div', { class: 'actions' }, h('button', { class: 'btn good', onClick: async () => { try { const p = await api('POST', '/api/ai/prompt', req()); copy(`${p.system}\n\n${p.user}`); } catch (e) { errToast(e); } } }, '📋 کپی پرامپت')), paste,
+        h('div', { class: 'actions' }, h('button', { class: 'btn primary', onClick: async () => { try { preview((await api('POST', '/api/ai/parse', { text: paste.value, mode })).result); } catch (e) { errToast(e); } } }, 'بررسی پاسخ')))
+        : h('div', { class: 'actions' }, send),
       res);
   });
 }

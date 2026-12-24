@@ -13,6 +13,7 @@ const SITE = 'src/data/site.json';
 const MAP = {
   laws: { title: 'قوانین', pages: ['laws'] },
   articles: { title: 'مقاله‌ها', pages: ['articles'] },
+  tools: { title: 'ابزارها', pages: ['tools'] },
   printOffice: { title: 'چاپ و دفتر فنی', pages: ['print-technical-office.astro'] },
 };
 const live = (p) => path.join('src/pages', p);
@@ -45,5 +46,5 @@ if (cmd === 'on' || cmd === 'off') {
     const there = v.pages.every((p) => fs.existsSync(flag ? live(p) : parked(p)));
     console.log(`  ${flag ? '🟢 روشن ' : '⚪ خاموش'}  ${k.padEnd(12)} ${v.title}${there ? '' : '   ⚠️ فایل صفحه سر جای خودش نیست'}`);
   }
-  console.log('\nتغییر: npm run features -- on|off <laws|articles|printOffice>');
+  console.log('\nتغییر: npm run features -- on|off <laws|articles|printOffice|tools>');
 }

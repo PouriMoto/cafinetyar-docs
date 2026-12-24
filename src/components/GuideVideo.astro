@@ -1,11 +1,12 @@
 ---
 import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
 import { aparatEmbed, aparatPage, mp4Url } from '../utils';
-interface Props { video: any; }
-const { video } = Astro.props;
+interface Props { video: any; tone?: string; }
+const { video, tone = 'blue' } = Astro.props;
 const isAparat = video.provider === 'aparat';
 ---
-<section class="guide-video" aria-label="ویدیوی آموزشی">
+<section class={`guide-video box tone tone-${tone}`} aria-label="ویدیوی آموزشی">
   <p class="gv-title"><span aria-hidden="true">🎬</span> ویدیو: {video.title}</p>
   {isAparat ? (
     <a class="gv-box gv-facade" href={aparatPage(video.id)} target="_blank" rel="noopener" data-embed={aparatEmbed(video.id)} data-title={video.title}>
@@ -19,8 +20,8 @@ const isAparat = video.provider === 'aparat';
       مرورگر شما پخش ویدیو را پشتیبانی نمی‌کند. <a href={mp4Url(video.src)}>دانلود ویدیو</a>
     </video>
   )}
-  {video.description && <p class="gv-note">{video.description}</p>}
-  {isAparat && <p class="gv-note">با زدن دکمه پخش، ویدیو از آپارات بارگذاری می‌شود.</p>}
+  {video.description && <div class="gv-desc"><b><Icon name="info" />درباره‌ی این ویدیو</b><p>{video.description}</p></div>}
+  {isAparat && <p class="gv-note">پخش از آپارات</p>}
 </section>
 <script>
   // پخش‌کننده آپارات فقط بعد از کلیک بارگذاری می‌شود (سایت سریع می‌ماند)؛ بدون جاوااسکریپت لینک به آپارات باز می‌شود

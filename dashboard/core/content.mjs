@@ -6,6 +6,7 @@ import { ROOT, DATA, config } from './store.mjs';
 import { readJson, writeJson, sha1, toPosix, inside, httpError, walk, writeAtomic } from './util.mjs';
 import * as snaps from './snapshots.mjs';
 import * as media from './media.mjs';
+import { splitFaq } from './ai.mjs';
 import * as A from '../adapters/cafinetyar/index.mjs';
 
 export const bus = new EventEmitter();
@@ -188,7 +189,7 @@ export async function getItem(type, code) {
   const fields = Object.keys(editable).map((k) => ({ key: k, label: A.FIELD_LABEL[k] ?? k, kind: editable[k], value: fm[k] ?? (editable[k] === 'b' ? false : ''), options: editable[k].startsWith('e:') ? editable[k].slice(2).split(',').map((v) => ({ value: v, label: A.ENUM_LABEL[k]?.[v] ?? v })) : undefined }));
   const h = seen?.h?.[keyOf(type, code)];
   return {
-    ...it, dir, fields, steps, video: fm.video ?? null, faq: fm.faq ?? [], official: fm.official ?? '', portal: fm.portal ?? '', title: fm.title ?? it.title, description: fm.description ?? '', quickAnswer: fm.quickAnswer ?? '', related: fm.related ?? [], laws: fm.laws ?? [], guides: fm.guides ?? [],
+    ...it, dir, fields, steps, video: fm.video ?? null, faq: fm.faq ?? [], tools: fm.tools ?? [], allTools: fs.readdirSync(path.join(ROOT, 'src/data/tools')).filter((f) => f.endsWith('.md')).map((f) => ({ slug: f.slice(0, -3), title: parseFm(fs.readFileSync(path.join(ROOT, 'src/data/tools', f), 'utf8').split(/^---\s*$/m)[1] ?? '').title ?? f })), official: fm.official ?? '', portal: fm.portal ?? '', title: fm.title ?? it.title, description: fm.description ?? '', quickAnswer: fm.quickAnswer ?? '', related: fm.related ?? [], laws: fm.laws ?? [], guides: fm.guides ?? [],
     bodyText: (p?.body ?? '').replace(/\r\n/g, '\n'), bodyPreview: (p?.body ?? '').slice(0, 1200), bodyLength: (p?.body ?? '').length,
     flags: { isNew: !h, changed: !!h && h !== it.hash }, tone: it.tone ?? null, toneKnown: toneKnown(),
   };
@@ -247,6 +248,15 @@ export async function updateFaq(type, code, faq, actor) {
   if (list.some((x) => !x.q || !x.a)) throw httpError(400, 'هر پرسش باید هم سؤال داشته باشد هم پاسخ');
   return mutate(type, code, `ویرایش پرسش‌ها ${code}`, actor, (p) => {
     const line = `faq: ${JSON.stringify(list)}`, re = /^faq:[^\r\n]*(?:\r?\n(?:[ \t]|- )[^\r\n]*)*/m;
+    const fm = re.test(p.fm) ? p.fm.replace(re, () => line) : p.fm + p.eol + line;
+    parseFm(fm);
+    return fm;
+  });
+}
+export async function updateTools(type, code, tools, actor) {
+  const list = (Array.isArray(tools) ? tools : []).map(String).filter((x) => /^[\w-]+$/.test(x));
+  return mutate(type, code, `ابزارهای ${code}`, actor, (p) => {
+    const line = `tools: ${JSON.stringify(list)}`, re = /^tools:[^\r\n]*(?:\r?\n(?:[ \t]|- )[^\r\n]*)*/m;
     const fm = re.test(p.fm) ? p.fm.replace(re, () => line) : p.fm + p.eol + line;
     parseFm(fm);
     return fm;
@@ -511,23 +521,41 @@ export async function deleteStep(type, code, n, actor) {
 }
 
 // ---------- اعمال متن ساخته‌شده با هوش مصنوعی (همیشه برمی‌گردد به «پیش‌نویس») ----------
+export function rawFile(type, code) {
+  const it = items.get(keyOf(type, code));
+  if (!it) throw httpError(404, 'این مورد پیدا نشد');
+  return fs.readFileSync(inside(ROOT, it.file), 'utf8').replace(/\r\n/g, '\n');
+}
+
+// فقط کلیدهایی که فرستاده شده‌اند عوض می‌شوند (مثلاً فقط پرسش‌ها)
 export async function applyGenerated(type, code, r, { force = false } = {}, actor) {
   const d = await getItem(type, code);
-  const body = String(r.body ?? '').replace(/\r\n/g, '\n').trim();
-  if (body.length < 80) throw httpError(400, 'متن پیشنهادی خیلی کوتاه است');
-  const before = (await A.stepsOf(ROOT, d.bodyText)).length, after = (await A.stepsOf(ROOT, body)).length;
-  if (!force && d.steps.some((s) => s.image || s.imageUrl || s.hint) && before !== after)
-    throw httpError(409, `تعداد مرحله‌ها عوض شده (${before} ← ${after}) و ممکن است عکس‌ها و نکته‌ها زیر مرحله‌ی اشتباه بیفتند.`);
+  const body = r.body == null ? null : splitFaq(r.body).body;
+  if (body !== null) {
+    if (body.length < 80) throw httpError(400, 'متن پیشنهادی خیلی کوتاه است');
+    const before = (await A.stepsOf(ROOT, d.bodyText)).length, after = (await A.stepsOf(ROOT, body)).length;
+    if (!force && d.steps.some((s) => s.image || s.imageUrl || s.hint) && before !== after)
+      throw httpError(409, `تعداد مرحله‌ها عوض شده (${before} ← ${after}) و ممکن است عکس‌ها و نکته‌ها زیر مرحله‌ی اشتباه بیفتند.`);
+  }
   return mutate(type, code, `متن هوش مصنوعی — ${code}`, actor, (p) => {
     let fm = p.fm;
-    if (r.title && String(r.title).trim().length >= 3) fm = setScalar(fm, 'title', String(r.title).trim().slice(0, 200), p.eol);
-    if (r.description) fm = setScalar(fm, 'description', String(r.description).trim().slice(0, 200), p.eol);
-    if (r.quickAnswer) fm = setScalar(fm, 'quickAnswer', String(r.quickAnswer).trim().slice(0, 400), p.eol);
+    const put = (k, max) => { const v = String(r[k] ?? '').trim(); if (v) fm = setScalar(fm, k, v.slice(0, max), p.eol); };
+    if (String(r.title ?? '').trim().length >= 3) put('title', 200);
+    put('seoTitle', 100); put('description', 200); put('quickAnswer', 400);
     const faq = (Array.isArray(r.faq) ? r.faq : []).filter((x) => x?.q && x?.a).map((x) => ({ q: String(x.q), a: String(x.a) }));
     if (faq.length) fm = setBlock(fm, 'faq', faq, p.eol);
     fm = type === 'guides' ? setScalar(fm, 'quality', 'draft', p.eol) : setScalar(fm, 'verified', false, p.eol);
-    return { fm, body: `${p.eol}${body.replace(/\n/g, p.eol)}${p.eol}` };
+    return { fm, body: body === null ? p.body : `${p.eol}${body.replace(/\n/g, p.eol)}${p.eol}` };
   });
+}
+
+// بخش «پرسش‌های متداول» داخل متن را به فهرست پرسش‌ها می‌برد
+export async function faqFromBody(type, code, actor) {
+  const d = await getItem(type, code);
+  const x = splitFaq(d.bodyText);
+  if (x.body === d.bodyText.trim()) throw httpError(400, 'در متن بخش پرسش‌های متداول پیدا نشد');
+  const faq = [...d.faq, ...x.faq.filter((n) => !d.faq.some((o) => o.q.trim() === n.q))];
+  return mutate(type, code, `انتقال پرسش‌ها — ${code}`, actor, (p) => ({ fm: faq.length ? setBlock(p.fm, 'faq', faq, p.eol) : p.fm, body: `${p.eol}${x.body.replace(/\n/g, p.eol)}${p.eol}` }));
 }
 
 // فایل تازه‌ساخته‌شده را همین حالا به فهرست اضافه می‌کند

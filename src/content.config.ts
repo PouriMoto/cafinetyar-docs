@@ -35,6 +35,7 @@ const guides = defineCollection({
       faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
       laws: z.array(z.string()).default([]),                  // کدهای قانون مرتبط (LAW-...)
       draft: z.boolean().default(false),
+      tools: z.array(z.string()).default([]),
       // --- نشست ۱۹A: عکس و نکته زیر هر مرحله، ویدیو، وضعیت کیفیت ---
       // n = شماره مرحله از بالای بخش «مراحل» (با `npm run steps -- CODE` فهرستش را ببینید)
       steps: z.array(z.object({
@@ -104,6 +105,7 @@ const laws = defineCollection({
     verified: z.boolean().default(false),      // تایید حقوقی شده؟
     updated: dateText(z.string().optional()),
     draft: z.boolean().default(false),
+    tools: z.array(z.string()).default([]),
   }),
 });
 
@@ -151,6 +153,7 @@ const articles = defineCollection({
     verified: z.boolean().default(false),
     updated: dateText(z.string().optional()),
     draft: z.boolean().default(false),
+    tools: z.array(z.string()).default([]),
   }),
 });
 

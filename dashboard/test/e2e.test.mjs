@@ -371,3 +371,18 @@ test('تاریخ ویدیو با گیومه نوشته می‌شود (بدون �
   assert.equal((await call('PUT', `/api/item/laws/${made.laws}/video`, { video: { provider: 'aparat', id: 'abc12', title: 'فیلم', uploaded: '2026-12-01' } })).status, 200);
   assert.match(fs.readFileSync(path.join(PROJ, `src/content/laws/${made.laws}.md`), 'utf8'), /uploaded: "2026-12-01"/);
 });
+
+test('لحن: پرسش‌های ذخیره‌شده با قالب JSON داشبورد شمرده می‌شوند', async () => {
+  const src = fs.readFileSync(new URL('../../scripts/content-tool.mjs', import.meta.url), 'utf8');
+  assert.match(src, /const inline = raw\.match/);
+});
+
+test('هوش مصنوعی: بخش پرسش‌ها از متن جدا می‌شود و پاسخ بخشی پذیرفته می‌شود', async () => {
+  const { parseAnswer, splitFaq } = await import('../core/ai.mjs');
+  const md = '## معرفی\nمتن\n\n## پرسش‌های متداول\n\n### هزینه دارد؟\nخیر.\n\n## مراحل انجام کار\n\n1. ورود';
+  const x = splitFaq(md);
+  assert.ok(!x.body.includes('متداول') && x.body.includes('مراحل'));
+  assert.deepEqual(x.faq, [{ q: 'هزینه دارد؟', a: 'خیر.' }]);
+  assert.equal(parseAnswer('{"faq":[{"q":"a","a":"b"}]}', 'faq').faq.length, 1);
+  assert.equal(parseAnswer(JSON.stringify({ body: md }), 'enrich').faq.length, 1);
+});

@@ -1,4 +1,5 @@
 // سرور محلی داشبورد (فقط Node.js؛ بدون بسته‌ی اضافه)
+import * as imageAi from './image-ai.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -9,6 +10,7 @@ import { httpError, inside, toPosix, readJson, writeJson, maskMobile, normalizeM
 import * as auth from './auth.mjs';
 import * as content from './content.mjs';
 import * as studio from './studio.mjs';
+import * as toolsAdmin from './tools.mjs';
 import * as ai from './ai.mjs';
 import * as snaps from './snapshots.mjs';
 import * as media from './media.mjs';
@@ -136,6 +138,26 @@ R('PUT', /^\/api\/item\/([^/]+)\/([^/]+)\/faq$/, async ({ res, m, body, session 
   if (!r.unchanged) { addTouched([r.file], actorOf(session)); logEvent({ actor: actorOf(session), action: 'edit-faq', itemType: type, itemCode: code, result: 'ok', snapshotId: r.snapshot.id, summary: `ویرایش پرسش‌ها ${code}` }); }
   send(res, 200, { ok: true, snapshotId: r.snapshot.id });
 });
+R('PUT', /^\/api\/item\/([^/]+)\/([^/]+)\/tools$/, async ({ res, m, body, session }) => {
+  const { type, code } = itemRef(m); needType(type);
+  const r = await content.updateTools(type, code, body.tools, actorOf(session));
+  if (!r.unchanged) addTouched([r.file], actorOf(session));
+  send(res, 200, { ok: true });
+});
+const toolLog = (session, action, slug, files) => { if (files) addTouched(files, actorOf(session)); logEvent({ actor: actorOf(session), action, itemType: null, itemCode: slug, result: 'ok', summary: `ابزار ${slug}: ${action}` }); };
+R('GET', /^\/api\/tools$/, async ({ res }) => send(res, 200, toolsAdmin.list()));
+R('POST', /^\/api\/tools$/, async ({ res, body, session }) => { toolLog(session, 'tool-new', body.slug, [toolsAdmin.save(body, true)]); send(res, 200, { ok: true }); });
+R('PUT', /^\/api\/tools\/([\w-]+)$/, async ({ res, m, body, session }) => { toolLog(session, 'tool-edit', m[1], [toolsAdmin.save({ ...body, slug: m[1] }, false)]); send(res, 200, { ok: true }); });
+R('DELETE', /^\/api\/tools\/([\w-]+)$/, async ({ res, m, session }) => { toolLog(session, 'tool-delete', m[1], [toolsAdmin.remove(m[1])]); send(res, 200, { ok: true }); });
+R('POST', /^\/api\/tools-restore$/, async ({ res, body, session }) => { toolLog(session, 'tool-restore', body.id, [toolsAdmin.restore(body.id)]); send(res, 200, { ok: true }); });
+R('POST', /^\/api\/tools\/([\w-]+)\/upload$/, async ({ req, res, m, url, session }) => {
+  const r = toolsAdmin.upload(m[1], url.searchParams.get('kind'), await readBody(req, toolsAdmin.MAX_UPLOAD));
+  toolLog(session, 'tool-upload', m[1], r.files); send(res, 200, { ok: true, count: r.count });
+});
+R('POST', /^\/api\/tools\/([\w-]+)\/ai$/, async ({ res, m, body }) => {
+  const p = toolsAdmin.prompt(m[1]);
+  send(res, 200, body.send ? { text: (await ai.generate(p, 'raw')).result } : p);
+});
 R('POST', /^\/api\/trace$/, async ({ res, body, session }) => {
   fs.appendFileSync(path.join(DATA, 'ui-trace.log'), `${nowIso()} ${actorOf(session)} ${String(body.line ?? '').replace(/\s+/g, ' ').slice(0, 300)}\n`);
   send(res, 200, { ok: true });
@@ -245,6 +267,10 @@ R('POST', /^\/api\/item\/([^/]+)\/([^/]+)\/assign$/, async ({ res, m, body, sess
 R('DELETE', /^\/api\/draft$/, ({ res, url, session }) => { media.deleteDraft(url.searchParams.get('rel') ?? ''); logEvent({ actor: actorOf(session), action: 'draft-delete', params: { rel: url.searchParams.get('rel') } }); send(res, 200, { ok: true }); });
 
 // --- مورد تازه، واردکردن، مرحله‌ها و هوش مصنوعی ---
+R('GET', /^\/api\/image-settings$/, ({ res }) => send(res, 200, imageAi.imageSettings()));
+R('POST', /^\/api\/image-settings$/, ({ res, body, session }) => { const r = imageAi.saveImageSettings(body); logEvent({ actor: actorOf(session), action: 'image-settings', result: 'ok' }); send(res, 200, r); });
+R('GET', /^\/api\/item\/guides\/([^/]+)\/cover-prompt$/, async ({ res, m }) => { const d = await content.getItem('guides', decodeURIComponent(m[1])); send(res, 200, { prompt: imageAi.coverPrompt({ ...d, body: d.bodyText }) }); });
+R('POST', /^\/api\/ai\/image$/, async ({ res, body, session }) => { const r = await imageAi.generateImage(body.prompt); logEvent({ actor: actorOf(session), action: 'ai-image', result: 'ok' }); send(res, 200, r); });
 R('GET', /^\/api\/studio\/meta$/, ({ res }) => send(res, 200, { ...studio.meta(), defaultPrompt: ai.DEFAULT_SYSTEM, ai: { ...getSettings().ai, keySet: !!getSecrets().aiKey } }));
 R('POST', /^\/api\/studio\/check$/, ({ res, body }) => send(res, 200, studio.normalize(body.type, body.markdown, body)));
 R('POST', /^\/api\/studio\/create$/, async ({ res, body, session }) => {
@@ -257,22 +283,23 @@ const promptFor = async (body) => {
   if (!body.code) return ai.buildPrompt(body);
   const d = await content.getItem(body.type, body.code);
   const keepSteps = d.steps.some((s) => s.image || s.imageUrl || s.hint) ? d.steps.length : 0;
-  return ai.buildPrompt({ ...body, title: d.title, category: d.category, keepSteps, current: { description: d.description, quickAnswer: d.quickAnswer, body: d.bodyText, faq: d.faq } });
+  return ai.buildPrompt({ ...body, title: d.title, category: d.category, keepSteps, file: body.mode === 'audit' && body.code ? content.rawFile(body.type, body.code) : '', current: { seoTitle: d.fields.find((f) => f.key === 'seoTitle')?.value, description: d.description, quickAnswer: d.quickAnswer, body: d.bodyText, faq: d.faq } });
 };
 R('POST', /^\/api\/ai\/prompt$/, async ({ res, body }) => send(res, 200, await promptFor(body)));
-R('POST', /^\/api\/ai\/parse$/, ({ res, body }) => send(res, 200, { result: ai.parseAnswer(body.text) }));
+R('POST', /^\/api\/ai\/parse$/, ({ res, body }) => send(res, 200, { result: ai.parseAnswer(body.text, body.mode) }));
 R('POST', /^\/api\/ai\/generate$/, async ({ res, body, session }) => {
-  const r = await ai.generate(await promptFor(body));
+  const r = await ai.generate(await promptFor(body), body.mode);
   logEvent({ actor: actorOf(session), action: 'ai-generate', itemType: body.type, itemCode: body.code, params: { mode: body.mode, model: r.model }, result: 'ok', summary: `درخواست از ${r.model}` });
   send(res, 200, r);
 });
-R('POST', /^\/api\/item\/([^/]+)\/([^/]+)\/(ai-apply|step-add|step-delete)$/, async ({ res, m, body, session }) => {
+R('POST', /^\/api\/item\/([^/]+)\/([^/]+)\/(ai-apply|step-add|step-delete|faq-from-body)$/, async ({ res, m, body, session }) => {
   const { type, code } = itemRef(m); needType(type);
   const who = actorOf(session), act = m[3];
   const r = act === 'ai-apply' ? await content.applyGenerated(type, code, body.result ?? {}, { force: !!body.force }, who)
+    : act === 'faq-from-body' ? await content.faqFromBody(type, code, who)
     : act === 'step-add' ? await content.addStep(type, code, body.text, who) : await content.deleteStep(type, code, Number(body.n), who);
   addTouched([r.file], who);
-  logEvent({ actor: who, action: act, itemType: type, itemCode: code, result: 'ok', snapshotId: r.snapshot.id, summary: `${{ 'ai-apply': 'متن هوش مصنوعی روی', 'step-add': 'مرحله‌ی تازه در', 'step-delete': 'حذف مرحله از' }[act]} ${code}` });
+  logEvent({ actor: who, action: act, itemType: type, itemCode: code, result: 'ok', snapshotId: r.snapshot.id, summary: `${{ 'ai-apply': 'متن هوش مصنوعی روی', 'step-add': 'مرحله‌ی تازه در', 'step-delete': 'حذف مرحله از', 'faq-from-body': 'انتقال پرسش‌ها از متن' }[act]} ${code}` });
   send(res, 200, { ok: true, snapshotId: r.snapshot.id });
 });
 
@@ -290,11 +317,19 @@ R('POST', /^\/api\/item\/([^/]+)\/([^/]+)\/cover$/, async ({ req, res, m, url, s
 R('POST', /^\/api\/item\/([^/]+)\/([^/]+)\/attachment$/, async ({ req, res, m, url, session }) => {
   const { type, code } = itemRef(m); needType(type);
   const buf = await readBody(req, 21 * 1024 * 1024);
-  const a = media.saveAttachment(code, { name: url.searchParams.get('name') ?? 'file', title: url.searchParams.get('title'), kind: url.searchParams.get('kind'), downloadable: url.searchParams.get('downloadable') !== '0' }, buf);
+  const a = media.saveAttachment(code, { name: url.searchParams.get('name') ?? 'file', title: url.searchParams.get('title'), kind: url.searchParams.get('kind'), downloadable: url.searchParams.get('downloadable') !== '0', description: url.searchParams.get('description') }, buf);
   const snap = snaps.create({ label: `پیوست ${code}`, files: a.files, actor: actorOf(session) });
   const entry = a.commit(); addTouched(a.files, actorOf(session));
   logEvent({ actor: actorOf(session), action: 'attachment-add', itemType: type, itemCode: code, params: { file: entry.file, kind: entry.kind }, result: 'ok', snapshotId: snap.id });
   send(res, 200, { ok: true, entry, snapshotId: snap.id });
+});
+R('PUT', /^\/api\/item\/([^/]+)\/([^/]+)\/attachment$/, async ({ res, m, body, session }) => {
+  const { type, code } = itemRef(m); needType(type);
+  const a = media.updateAttachment(code, String(body.file ?? ''), body);
+  const snap = snaps.create({ label: `ویرایش پیوست ${code}`, files: a.files, actor: actorOf(session) });
+  a.commit(); addTouched(a.files, actorOf(session));
+  logEvent({ actor: actorOf(session), action: 'attachment-edit', itemType: type, itemCode: code, result: 'ok', snapshotId: snap.id });
+  send(res, 200, { ok: true, snapshotId: snap.id });
 });
 R('DELETE', /^\/api\/item\/([^/]+)\/([^/]+)\/attachment$/, async ({ res, m, url, session }) => {
   const { type, code } = itemRef(m); needType(type);

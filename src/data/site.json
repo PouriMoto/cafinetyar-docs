@@ -78,6 +78,11 @@
       "icon": "grid"
     },
     {
+      "label": "ابزارها",
+      "href": "/tools/",
+      "icon": "tool"
+    },
+    {
       "label": "جستجو",
       "href": "/search/",
       "icon": "search"
@@ -180,7 +185,8 @@
     "_help": "کلید بخش‌های اختیاری. برای روشن/خاموش کردن از دستور «npm run features» استفاده کنید (فایل صفحه‌ها را هم جابه‌جا می‌کند). false = بخش از سایت، منو، فوتر، sitemap و llms حذف است.",
     "laws": false,
     "articles": false,
-    "printOffice": false
+    "printOffice": false,
+    "tools": false
   },
   "showcase": {
     "_help": "ویترین چرخشی صفحه اول. هر روز (به وقت تهران) انتخاب عوض می‌شود؛ با بیلد روزانه GitHub Actions.",

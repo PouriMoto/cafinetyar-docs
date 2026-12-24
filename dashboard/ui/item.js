@@ -3,7 +3,7 @@ import { h, clear, api, toast, errToast, modal, confirmBox, siteUrl, qBadge, ton
 import { annotator } from './annotate.js';
 import { state, loadItems, undo } from './app.js';
 import { runJobUI } from './ops.js';
-import { aiDialog, linkButton } from './studio.js';
+import { aiDialog, linkButton, aiParts } from './studio.js';
 
 const TABS = [['overview', 'نمای کلی'], ['edit', 'ویرایش صفحه'], ['steps', 'مراحل و عکس'], ['video', 'فیلم'], ['attach', 'پیوست‌ها'], ['review', 'بازبینی'], ['history', 'تاریخچه']];
 const REVIEW_STEPS = [
@@ -33,10 +33,30 @@ export async function itemView(ctx) {
   view.append(
     h('div', { class: 'row' }, h('a', { class: 'btn sm ghost', href: `#/items/${type}` }, '→ برگشت به فهرست'), h('span', { class: 'grow' }), d.flags.changed ? h('span', { class: 'badge warn' }, 'این فایل بیرون از داشبورد تغییر کرده بود') : null),
     h('h1', {}, h('span', { class: 'kbd' }, d.code), ' ', d.title),
-    h('div', { class: 'row' }, h('button', { class: 'btn good', onClick: () => aiDialog({ type, code, title: d.title, category: d.category, onResult: reload }) }, '✨ غنی‌سازی / بازنویسی با هوش مصنوعی')),
+    h('div', { class: 'actions' }, h('button', { class: 'btn good', onClick: () => aiDialog({ type, code, title: d.title, category: d.category, onResult: reload }) }, '✨ غنی‌سازی / بازنویسی با هوش مصنوعی'),
+      h('button', { class: 'btn', onClick: () => fullCheck(d, { type, code, reload, saved }) }, '🔎 بررسی کامل')),
     h('div', { class: 'row' }, qBadge(d.quality), type === 'guides' ? toneBadge(d.tone) : null, d.priority ? h('span', { class: 'badge gray' }, `اولویت ${d.priority}`) : null, d.errors.map((e) => h('span', { class: 'badge bad' }, e))),
     h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { role: 'tab', class: k === tab ? 'on' : '', onClick: () => (location.hash = `#/item/${type}/${code}/${k}`) }, icon(k), l))), body);
   paint();
+}
+
+// ---------- بررسی کامل: اطلاعات بالای فایل و متن ----------
+function fullCheck(d, { type, code, reload, saved }) {
+  const field = (k) => String(d.fields.find((f) => f.key === k)?.value ?? '').trim();
+  const faqInBody = /^#{2,4}\s.*((پرسش|سؤال|سوال).*(متداول|پرتکرار|رایج)|FAQ)/m.test(d.bodyText);
+  const all = [['عنوان', d.title], ['توضیح کوتاه', d.description], ['پاسخ کوتاه', d.quickAnswer], ...d.faq.map((x, i) => [`پرسش ${fa(i + 1)}`, `${x.q} ${x.a}`]), ...d.bodyText.split('\n').map((l) => ['متن', l])];
+  const op = all.filter(([, t]) => OPERATOR.test(String(t ?? '').replace(/کافی[\u200c ]?نت[\u200c ]?یار/g, '')));
+  const checks = [
+    ['عنوان تگ سئو', field('seoTitle') !== ''], ['توضیح کوتاه', !!d.description], ['پاسخ کوتاه بالای صفحه', !!d.quickAnswer],
+    [`پرسش متداول (${fa(d.faq.length)} از دست‌کم ۳)`, d.faq.length >= 3], ['آدرس سامانه‌ی رسمی', !!d.official],
+    ['پرسش‌ها داخل متن تکرار نشده‌اند', !faqInBody], [`خط خطاب به اپراتور: ${fa(op.length)}`, !op.length], ['فایل بدون خطا خوانده می‌شود', !d.errors.length],
+  ];
+  modal('🔎 بررسی کامل', (box, close) => box.append(...[
+    h('div', { class: 'col' }, checks.map(([t, ok]) => h('div', { class: 'row' }, h('span', {}, ok ? '✅' : '❌'), h('span', {}, t)))),
+    op.length ? h('details', {}, h('summary', {}, 'دیدن خط‌های اپراتوری'), ...op.map(([where, t]) => h('div', { class: 'card small' }, h('b', {}, `${where}: `), t))) : null,
+    h('div', { class: 'actions' },
+      faqInBody ? h('button', { class: 'btn primary', onClick: async () => { try { const r = await api('POST', `/api/item/${type}/${code}/faq-from-body`, {}); close(); saved(r, 'پرسش‌ها از متن جدا شدند'); await reload(); } catch (e) { errToast(e); } } }, 'انتقال پرسش‌ها از متن') : null,
+      h('button', { class: 'btn good', onClick: () => { close(); aiParts({ type, code, title: d.title, category: d.category, mode: 'audit', onResult: reload }); } }, '✨ بررسی کل فایل با AI'))].filter(Boolean)));
 }
 
 // ---------- نمای کلی ----------
@@ -71,13 +91,22 @@ function overview(d, { type, body }) {
 // هر بخش بعد از ذخیره فقط خودش تازه می‌شود تا نوشته‌های ذخیره‌نشده‌ی بخش‌های دیگر پاک نشود.
 function edit(d, ctx) {
   const { type, code } = ctx;
-  for (const [key, title, render] of [['fields', 'اطلاعات صفحه', fields], ['text', 'متن صفحه', text], ['faq', 'پرسش‌ها', faq], ['cover', 'تصویر شاخص', cover], ['forms', 'فرم‌ها و تعهدنامه‌ها', forms]]) {
+  for (const [key, title, render] of [['fields', 'اطلاعات صفحه', fields], ['text', 'متن صفحه', text], ['faq', 'پرسش‌ها', faq], ['cover', 'تصویر شاخص', cover], ['tools', 'ابزارهای این صفحه', toolsPick], ['forms', 'فرم‌ها و تعهدنامه‌ها', forms]]) {
     const box = h('div', { class: 'col' });
     const paint = (data) => { clear(box); render(data, { ...ctx, body: box, reload: async () => { paint(await api('GET', `/api/item/${encodeURIComponent(type)}/${encodeURIComponent(code)}`)); await loadItems(); } }); };
     paint(d);
     const openKey = `edit-open:${key}`;
     ctx.body.append(h('details', { class: 'card', open: (sessionStorage.getItem(openKey) ?? (key === 'fields' ? '1' : '0')) === '1', onToggle: (e) => sessionStorage.setItem(openKey, e.target.open ? '1' : '0') }, h('summary', {}, title), box));
   }
+}
+
+// ---------- ابزارها ----------
+function toolsPick(d, { body, type, code }) {
+  const boxes = d.allTools.map((t) => [t.slug, h('input', { type: 'checkbox', checked: d.tools.includes(t.slug) }), t.title]);
+  body.append(...boxes.map(([, input, title]) => h('label', {}, input, ' ' + title)),
+    h('button', { class: 'btn', onClick: async () => {
+      try { await api('PUT', `/api/item/${encodeURIComponent(type)}/${encodeURIComponent(code)}/tools`, { tools: boxes.filter((b) => b[1].checked).map((b) => b[0]) }); toast('ذخیره شد', { seconds: 2 }); } catch (e) { errToast(e); }
+    } }, 'ذخیره‌ی ابزارها'));
 }
 
 // ---------- فیلدها ----------
@@ -101,6 +130,7 @@ function fields(d, { body, saved, reload, type, code }) {
     (['portal', 'official'].includes(f.key) ? portalBox : form).append(f.kind === 'b' ? h('div', { class: 'row' }, el, h('label', { for: el.id, style: 'margin:0' }, f.label)) : h('div', {}, h('label', { for: el.id }, f.label), el, f.key === 'quickAnswer' ? h('p', { class: 'hint' }, 'یک تا سه جمله‌ی مستقیم؛ همان پاسخی که بالای صفحه و در گوگل دیده می‌شود.') : null));
   }
   if (portalBox.children.length > 1) form.prepend(portalBox);
+  form.prepend(h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn good', onClick: () => aiParts({ type, code, title: d.title, category: d.category, mode: 'meta', onResult: reload }) }, '✨ پیشنهاد عنوان سئو، توضیح و پاسخ کوتاه با AI')));
   form.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'ذخیره'), h('span', { class: 'muted small' }, 'پیش از هر ذخیره نسخه‌ی پشتیبان گرفته می‌شود و ۵ ثانیه فرصت بازگردانی دارید.')));
   body.append(form);
 }
@@ -114,7 +144,7 @@ function steps(d, { body, reload, saved, type, code }) {
   let draft = {}; try { draft = JSON.parse(sessionStorage.getItem(key)) ?? {}; } catch {}
   const hintState = new Map(d.steps.map((s) => [s.n, { type: s.hint?.type ?? '', text: s.hint?.text ?? '', alt: s.alt ?? '', ...draft[s.n] }]));
   const keep = () => { try { sessionStorage.setItem(key, JSON.stringify(Object.fromEntries(hintState))); } catch {} };
-  body.append(h('div', { class: 'row' }, h('a', { class: 'btn good', href: `#/capture/${code}` }, '🎥 ضبط تصویر از صفحه‌نمایش (فیلم یا انجام واقعی کار)')), h('div', { class: 'banner info' }, 'برای هر مرحله عکس بگذارید (آپلود، چسباندن، لینک یا از عکس‌های خودکار/فیلم). حتماً اطلاعات شخصی را تار کنید.'));
+  body.append(h('div', { class: 'actions' }, h('a', { class: 'btn good', href: `#/capture/${code}` }, '🎥 ضبط تصویر از صفحه‌نمایش (فیلم یا انجام واقعی کار)')), h('div', { class: 'banner info' }, 'برای هر مرحله عکس بگذارید (آپلود، چسباندن، لینک یا از عکس‌های خودکار/فیلم). حتماً اطلاعات شخصی را تار کنید.'));
   if (draftsN) body.append(h('div', { class: 'banner ok' }, `📥 ${fa(draftsN)} عکس پیش‌نویس (از عکس خودکار یا فیلم) آماده‌ی انتخاب است؛ در پنجره‌ی هر مرحله «از پیش‌نویس‌ها» را بزنید.`));
   for (const s of d.steps) {
     const hs = hintState.get(s.n);
@@ -218,8 +248,9 @@ function video(d, { body, reload, saved, type, code }) {
   const v = d.video ?? {};
   const today = new Date().toISOString().slice(0, 10);
   const f = { provider: h('select', {}, h('option', { value: 'aparat', selected: v.provider !== 'mp4' }, 'آپارات'), h('option', { value: 'mp4', selected: v.provider === 'mp4' }, 'فایل mp4')), id: h('input', { type: 'text', value: v.id ?? '', dir: 'ltr', placeholder: 'مثلاً Ps93B' }), src: h('input', { type: 'text', value: v.src ?? '', dir: 'ltr', placeholder: '/videos/TAX-011.mp4' }), title: h('input', { type: 'text', value: v.title ?? '' }), description: h('textarea', { rows: 3, maxlength: 400, value: v.description ?? '' }), duration: h('input', { type: 'text', value: v.duration ?? '', dir: 'ltr', placeholder: 'PT2M30S' }), uploaded: h('input', { type: 'text', value: v.uploaded ?? today, dir: 'ltr' }) };
+  if (type === 'guides') body.append(h('div', { class: 'card col' }, h('h3', {}, 'عکس مرحله‌ها'), h('p', { class: 'hint' }, 'فیلم را پخش کنید یا کار را واقعی انجام دهید و از صفحه عکس بگیرید.'),
+    h('div', { class: 'actions' }, h('a', { class: 'btn good', href: `#/capture/${code}` }, '🎥 ضبط تصویر از صفحه‌نمایش (فیلم یا انجام واقعی کار)'))));
   body.append(h('div', { class: 'card col' }, h('h3', {}, 'ویدیوی بالای راهنما'),
-    h('div', { class: 'row' }, ...(() => { const sel = h('select', { 'aria-label': 'مرحله' }, d.steps.map((x) => h('option', { value: x.n }, `مرحله ${fa(x.n)} — ${x.text.slice(0, 40)}`))); return d.steps.length ? [sel, h('button', { class: 'btn good', onClick: () => imageDialog(d, d.steps.find((x) => x.n === Number(sel.value)), { reload, saved, type, code }, 'screen') }, '✂️ عکس دستی برای این مرحله')] : []; })()),
     h('label', {}, 'منبع'), f.provider, h('label', {}, 'شناسه‌ی آپارات (بخش آخر آدرس aparat.com/v/…)'), f.id, h('label', {}, 'یا آدرس فایل mp4'), f.src, h('label', {}, 'عنوان ویدیو'), f.title, h('label', {}, 'توضیح فیلم (اختیاری)'), f.description,
     h('div', { class: 'row' }, h('div', {}, h('label', {}, 'مدت (اختیاری)'), f.duration), h('div', {}, h('label', {}, 'تاریخ بارگذاری (میلادی)'), f.uploaded)),
     h('div', { class: 'row' }, h('button', { class: 'btn primary', onClick: async () => { try { const r = await api('PUT', `/api/item/${type}/${code}/video`, { video: { provider: f.provider.value, id: f.id.value.trim(), src: f.src.value.trim(), title: f.title.value.trim(), description: f.description.value.trim() || undefined, duration: f.duration.value.trim() || undefined, uploaded: f.uploaded.value.trim() } }); saved(r); await reload(); } catch (e) { errToast(e); } } }, 'ذخیره‌ی ویدیو'),
@@ -231,50 +262,32 @@ function video(d, { body, reload, saved, type, code }) {
   // لینک کامل آپارات → شناسه
   const fromLink = () => { const m = /aparat\.com\/v\/([A-Za-z0-9]+)/.exec(f.id.value); if (m) { f.id.value = m[1]; f.provider.value = 'aparat'; } };
   f.id.addEventListener('input', fromLink);
-  // عکس از ویدیوی آپارات: مرورگر اجازه‌ی خواندن تصویر از سایت دیگر را نمی‌دهد، پس با اشتراک صفحه
-  if (d.steps.length) {
-    const st = h('select', { 'aria-label': 'مرحله‌ی عکس آپارات' }, d.steps.map((x) => h('option', { value: x.n }, `مرحله ${fa(x.n)} — ${x.text.slice(0, 40)}`)));
-    body.append(h('div', { class: 'card col' }, h('h3', {}, 'عکس از ویدیوی آپارات'), h('p', { class: 'hint' }, '۱) ویدیو را در تب تازه باز و روی لحظه‌ی دلخواه متوقف کنید. ۲) «گرفتن عکس» را بزنید، همان تب را انتخاب کنید، لحظه را ثابت کنید و کادر بکشید. فقط از ویدیوی خودتان یا با اجازه استفاده کنید.'), st,
-      h('div', { class: 'row' }, h('button', { class: 'btn', onClick: () => { fromLink(); const id = f.id.value.trim(); if (!/^[A-Za-z0-9]{3,16}$/.test(id)) return toast('اول شناسه یا لینک آپارات را در کادر بالا بگذارید', { seconds: 4 }); window.open(`https://www.aparat.com/v/${id}`, '_blank', 'noopener'); } }, 'باز کردن ویدیو'),
-        h('button', { class: 'btn good', onClick: () => imageDialog(d, d.steps.find((x) => x.n === Number(st.value)), { reload, saved, type, code }, 'screen') }, 'گرفتن عکس'))));
-  }
   // لینک‌های مرجع
   const rows = h('div', { class: 'col' });
   const addLink = (x = {}) => { const u = h('input', { type: 'url', dir: 'ltr', value: x.url ?? '', placeholder: 'https://…' }), note = h('input', { type: 'text', value: x.note ?? '', placeholder: 'توضیح' }); const row = h('div', { class: 'row linkrow' }, u, note, x.url ? h('a', { class: 'btn sm', href: x.url, target: '_blank', rel: 'noopener' }, 'باز کردن') : null, h('button', { class: 'btn sm danger', onClick: () => row.remove() }, 'حذف')); rows.append(row); };
   const saveLinks = h('button', { class: 'btn primary', disabled: true, onClick: async () => { try { await api('PUT', `/api/item/${type}/${code}/links`, { links: [...rows.children].map((r) => { const [u, n] = r.querySelectorAll('input'); return { url: u.value, note: n.value }; }) }); toast('لینک‌ها ذخیره شد ✓', { kind: 'okk', seconds: 3 }); } catch (e) { errToast(e); } } }, 'ذخیره‌ی لینک‌ها');
   api('GET', `/api/item/${type}/${code}/links`).then((r) => { r.links.forEach(addLink); saveLinks.disabled = false; }).catch(errToast);
   body.append(h('div', { class: 'card col' }, h('h3', {}, 'لینک‌های مرجع (فقط برای خودتان)'), rows, h('div', { class: 'row' }, h('button', { class: 'btn', onClick: () => addLink() }, 'لینک تازه'), saveLinks)));
-  // فیلم ضبط‌شده برای گرفتن عکس مرحله‌ها
-  const vids = d.videos;
-  const up = h('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime,video/x-matroska' });
-  const prog = h('progress', { max: 100, value: 0, hidden: true, style: 'width:100%' });
-  const sel = h('select', {}, vids.map((x) => h('option', { value: x.file }, `${x.file} (${fmtSize(x.size)})`)));
-  const sens = h('input', { type: 'number', step: '0.01', min: '0.01', max: '0.9', value: '0.08' }), every = h('input', { type: 'number', min: '0', max: '60', value: '0' }), max = h('input', { type: 'number', min: '1', max: '60', value: '30' });
-  body.append(h('div', { class: 'card col' }, h('h3', {}, '🎬 گرفتن عکس مرحله‌ها از فیلم ضبط‌شده'), h('p', { class: 'hint' }, 'فیلم صفحه‌ی خودتان را بارگذاری کنید؛ داشبورد هر جا صفحه عوض شود یک عکس جدا می‌کند. فیلم فقط روی همین کامپیوتر می‌ماند و وارد سایت نمی‌شود.'),
-    h('div', { class: 'row' }, up, h('button', { class: 'btn', onClick: () => {
-      const file = up.files[0]; if (!file) return toast('اول فیلم را انتخاب کنید', { seconds: 3 });
-      prog.hidden = false; const x = new XMLHttpRequest(); x.open('POST', `/api/item/${type}/${code}/video-upload?name=${encodeURIComponent(file.name)}`); x.setRequestHeader('x-requested-with', 'dashboard'); x.setRequestHeader('content-type', 'application/octet-stream');
-      x.upload.onprogress = (e) => { if (e.lengthComputable) prog.value = (e.loaded / e.total) * 100; };
-      x.onload = async () => { prog.hidden = true; if (x.status === 200) { toast('فیلم بارگذاری شد ✓', { kind: 'okk' }); await reload(); } else { let m = 'بارگذاری ناموفق بود'; try { m = JSON.parse(x.responseText).error; } catch { /* */ } errToast(new Error(m)); } };
-      x.onerror = () => { prog.hidden = true; errToast(new Error('ارتباط قطع شد')); }; x.send(file);
-    } }, '⬆️ بارگذاری فیلم')), prog,
-    vids.length ? h('div', { class: 'col' }, h('video', { controls: true, preload: 'metadata', src: vids[0].preview, style: 'width:100%;max-height:340px;border-radius:12px;background:#000' }),
-      h('label', {}, 'فیلم'), sel,
-      h('details', {}, h('summary', {}, 'تنظیم دقیق‌تر'), h('label', {}, 'حساسیت تشخیص تغییر صفحه (کمتر = عکس بیشتر)'), sens, h('label', {}, 'یا هر چند ثانیه یک عکس (۰ = خودکار)'), every, h('label', {}, 'حداکثر تعداد عکس'), max),
-      h('button', { class: 'btn primary', onClick: async () => { await runJobUI({ script: 'frames', label: 'گرفتن عکس از فیلم', params: { code, video: sel.value, sens: sens.value, every: every.value, max: max.value }, onDone: reload }); } }, '📸 عکس‌ها را بیرون بکش')) : h('p', { class: 'muted' }, 'هنوز فیلمی برای این راهنما بارگذاری نشده.'),
-    h('p', { class: 'hint' }, 'ffmpeg باید نصب باشد. ویندوز: winget install ffmpeg')));
 }
 
 // ---------- پیوست‌ها ----------
 function attach(d, { body, reload, saved, type, code }) {
   const kinds = { checklist: 'چک‌لیست', pledge: 'تعهدنامه', form: 'فرم', other: 'سایر' };
   const file = h('input', { type: 'file', accept: '.txt,.md,.docx,.pdf', multiple: true }), title = h('input', { type: 'text', placeholder: 'مثلاً «تعهدنامه‌ی محضری»' }), kind = h('select', {}, Object.entries(kinds).map(([k, v]) => h('option', { value: k }, v))), dl = h('input', { type: 'checkbox', checked: true, id: 'dl' });
+  const desc = h('textarea', { rows: 3, maxlength: 400, placeholder: 'مثلاً «این فرم را چاپ و امضا کنید»' });
   body.append(h('div', { class: 'banner info' }, 'پیوست‌ها (تعهدنامه، چک‌لیست، فرم) ذخیره می‌شوند؛ فایل‌هایی که دانلودشان مجاز است پایین صفحه‌ی راهنما نمایش داده می‌شوند.'),
-    h('div', { class: 'card col' }, h('h3', {}, 'افزودن پیوست'), h('label', {}, 'فایل‌ها (چندتایی هم می‌شود؛ txt، md، docx، pdf؛ هرکدام تا ۲۰ مگابایت؛ عنوان فقط برای انتخاب تکی)'), file, h('label', {}, 'عنوان'), title, h('label', {}, 'نوع'), kind,
+    h('div', { class: 'card col' }, h('h3', {}, 'افزودن پیوست'), h('label', {}, 'فایل‌ها (چندتایی هم می‌شود؛ txt، md، docx، pdf؛ هرکدام تا ۲۰ مگابایت؛ عنوان فقط برای انتخاب تکی)'), file, h('label', {}, 'عنوان'), title, h('label', {}, 'توضیح فایل (زیر عنوان در سایت دیده می‌شود)'), desc, h('label', {}, 'نوع'), kind,
       h('div', { class: 'row' }, dl, h('label', { for: 'dl', style: 'margin:0' }, 'بازدیدکننده بتواند دانلود کند')),
-      h('button', { class: 'btn primary', onClick: async () => { const list = [...file.files]; if (!list.length) return toast('فایل را انتخاب کنید', { seconds: 3 }); try { for (const f of list) { const r = await api('POST', `/api/item/${type}/${code}/attachment?name=${encodeURIComponent(f.name)}&title=${encodeURIComponent(list.length === 1 ? title.value : '')}&kind=${kind.value}&downloadable=${dl.checked ? 1 : 0}`, undefined, { raw: f }); saved(r, `${f.name} ذخیره شد ✓`); } } catch (e) { errToast(e); } await reload(); } }, 'بارگذاری')),
-    d.attachments.length ? h('div', { class: 'col' }, d.attachments.map((a) => h('div', { class: 'card row' }, h('span', { class: 'badge' }, kinds[a.kind] ?? a.kind), h('b', { class: 'grow' }, a.title), h('span', { class: 'muted small' }, fmtSize(a.size)), h('a', { class: 'btn sm', href: a.url, target: '_blank', rel: 'noopener' }, 'باز کردن'),
-      h('button', { class: 'btn sm danger', onClick: async () => { if (!await confirmBox('حذف پیوست', `«${a.title}» حذف شود؟`, 'حذف', true)) return; const r = await api('DELETE', `/api/item/${type}/${code}/attachment?file=${encodeURIComponent(a.file)}`); saved(r); await reload(); } }, 'حذف')))) : h('div', { class: 'empty' }, 'هنوز پیوستی ندارد.'));
+      h('button', { class: 'btn primary', onClick: async () => { const list = [...file.files]; if (!list.length) return toast('فایل را انتخاب کنید', { seconds: 3 }); try { for (const f of list) { const r = await api('POST', `/api/item/${type}/${code}/attachment?name=${encodeURIComponent(f.name)}&title=${encodeURIComponent(list.length === 1 ? title.value : '')}&kind=${kind.value}&downloadable=${dl.checked ? 1 : 0}&description=${encodeURIComponent(list.length === 1 ? desc.value : '')}`, undefined, { raw: f }); saved(r, `${f.name} ذخیره شد ✓`); } } catch (e) { errToast(e); } await reload(); } }, 'بارگذاری')),
+    d.attachments.length ? h('div', { class: 'col' }, d.attachments.map((a) => {
+      const t = h('input', { type: 'text', value: a.title, 'aria-label': 'عنوان فایل' }), ds = h('textarea', { rows: 2, maxlength: 400, placeholder: 'توضیح فایل', 'aria-label': 'توضیح فایل' }), on = h('input', { type: 'checkbox', checked: a.downloadable !== false, id: `dl_${a.file}` });
+      ds.value = a.description ?? '';
+      return h('div', { class: 'card col' }, h('div', { class: 'row' }, h('span', { class: 'badge' }, kinds[a.kind] ?? a.kind), h('span', { class: 'muted small grow', dir: 'ltr' }, `${a.file} · ${fmtSize(a.size)}`)), t, ds,
+        h('div', { class: 'row' }, on, h('label', { for: `dl_${a.file}`, style: 'margin:0' }, 'در سایت برای دانلود نمایش داده شود')),
+        h('div', { class: 'actions' }, h('button', { class: 'btn primary', onClick: async () => { try { const r = await api('PUT', `/api/item/${type}/${code}/attachment`, { file: a.file, title: t.value, description: ds.value, downloadable: on.checked }); saved(r); await reload(); } catch (e) { errToast(e); } } }, 'ذخیره'),
+          h('a', { class: 'btn', href: a.url, target: '_blank', rel: 'noopener' }, 'باز کردن'),
+          h('button', { class: 'btn danger', onClick: async () => { if (!await confirmBox('حذف پیوست', `«${a.title}» حذف شود؟`, 'حذف', true)) return; const r = await api('DELETE', `/api/item/${type}/${code}/attachment?file=${encodeURIComponent(a.file)}`); saved(r); await reload(); } }, 'حذف')));
+    })) : h('div', { class: 'empty' }, 'هنوز پیوستی ندارد.'));
 }
 
 // ---------- بازبینی ----------
@@ -311,14 +324,21 @@ function review(d, { body, reload, saved, type, code }) {
   const card = (title, done, ...children) => h('div', { class: 'card col' }, h('h3', {}, `${done ? '✅ ' : ''}${title}`), children);
 
   // مرحله ۱: متن
-  const opLines = d.tone === 'pending' ? d.bodyText.split('\n').filter((l) => OPERATOR.test(l)) : [];
+  const opLines = d.tone === 'pending' ? d.bodyText.split('\n').filter((l) => OPERATOR.test(l.replace(/کافی[\u200c ]?نت[\u200c ]?یار/g, ''))) : [];
+  // دلیل دقیق بسته‌بودن تأیید
+  const why = d.tone === 'done' ? [] : d.tone !== 'pending' ? ['بررسی لحن اجرا نشد (در «کارها» دوباره بررسی کنید)'] : [
+    ...(d.quickAnswer ? [] : ['«پاسخ کوتاه» خالی است']),
+    ...(d.faq.length >= 3 ? [] : [`پرسش متداول ${fa(d.faq.length)} تاست؛ دست‌کم ۳ تا لازم است`]),
+    ...(opLines.length ? [`${fa(opLines.length)} خط خطاب به اپراتور است`] : []),
+  ];
+  if (d.tone === 'pending' && !why.length) why.push('«روش ارائه» را در ویرایش صفحه انتخاب و ذخیره کنید');
   const fix = opLines.length ? h('div', { class: 'col' }, h('div', { class: 'banner' }, `${fa(opLines.length)} خط هنوز خطاب به اپراتور است (کلمه‌ی «مشتری» یا «کافینت»). آن‌ها را خطاب به خود کاربر بنویسید؛ بعد از ذخیره، تأیید باز می‌شود.`),
     opLines.map((l) => h('div', { class: 'card small' }, l)),
     h('a', { class: 'btn', href: `#/item/${type}/${code}/edit`, onClick: () => sessionStorage.setItem('edit-open:text', '1') }, 'ویرایش متن')) : null;
   const step1 = card('مرحله ۱ از ۳: تأیید متن', textDone,
     d.official ? h('div', { class: 'row' }, h('span', {}, 'سامانه‌ی رسمی:'), h('a', { class: 'btn', href: d.official, target: '_blank', rel: 'noopener', dir: 'ltr' }, `${d.official} ↗`)) : h('div', { class: 'banner info' }, 'آدرس رسمی سامانه در «اطلاعات صفحه» ثبت نشده.'),
     fix,
-    textDone ? h('p', {}, 'متن تأیید شده است.') : stage(`cd_review_${code}`, REVIEW_STEPS, '🟡 تأیید متن', 'good', 'verified-text', d.tone === 'done' ? [] : ['متن هنوز اصلاح نشده']));
+    textDone ? h('p', {}, 'متن تأیید شده است.') : stage(`cd_review_${code}`, REVIEW_STEPS, '🟡 تأیید متن', 'good', 'verified-text', why));
 
   // مرحله ۲: تصویر
   const gallery = d.steps.map((s) => h('div', { class: 'card col' }, h('b', {}, `مرحله ${fa(s.n)}`), h('span', { class: 'small' }, s.text),
@@ -327,7 +347,7 @@ function review(d, { body, reload, saved, type, code }) {
     !textDone ? h('p', { class: 'muted' }, 'بعد از تأیید متن باز می‌شود.') : [
       h('p', {}, `${fa(withImg)} از ${fa(d.steps.length)} مرحله عکس دارد.`), gallery,
       h('a', { class: 'btn', href: `#/item/${type}/${code}/steps` }, 'افزودن یا تعویض عکس'),
-      allDone ? h('p', {}, 'تصویرها تأیید شده‌اند.') : stage(`cd_vreview_${code}`, IMAGE_STEPS, '🟢 تأیید تصویر', 'primary', 'verified-visual', [...(withImg ? [] : ['هیچ مرحله‌ای عکس ندارد']), ...(d.tone === 'done' ? [] : ['متن هنوز اصلاح نشده'])]),
+      allDone ? h('p', {}, 'تصویرها تأیید شده‌اند.') : stage(`cd_vreview_${code}`, IMAGE_STEPS, '🟢 تأیید تصویر', 'primary', 'verified-visual', [...(withImg ? [] : ['هیچ مرحله‌ای عکس ندارد']), ...why]),
     ]);
 
   // مرحله ۳: پایان
@@ -359,6 +379,25 @@ function cover(d, { body, reload, saved, type, code }) {
   const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp' }), alt = h('input', { type: 'text', placeholder: 'مثلاً «صفحه‌ی ورود سامانه‌ی ثنا»' });
   body.append(h('div', { class: 'card col' }, h('h3', {}, 'تصویر شاخص'), h('p', { class: 'hint' }, 'عکس افقی (مثلاً ۱۶۰۰×۹۰۰) بهتر است. عکس قبلی جایگزین می‌شود.'), file, h('label', {}, 'توضیح عکس'), alt,
     h('button', { class: 'btn primary', onClick: async () => { const f = file.files[0]; if (!f) return toast('عکس را انتخاب کنید', { seconds: 3 }); try { const r = await api('POST', `/api/item/${type}/${code}/cover?alt=${encodeURIComponent(alt.value)}`, undefined, { raw: f }); saved(r); await reload(); } catch (e) { errToast(e); } } }, 'بارگذاری تصویر')));
+  if (type === 'guides') aiCover(body, { code, saved, reload });
+}
+
+function aiCover(body, { code, saved, reload }) {
+  const prompt = h('textarea', { rows: 7, dir: 'auto', 'aria-label': 'دستور تصویر' }), out = h('div', { class: 'col' });
+  api('GET', `/api/item/guides/${code}/cover-prompt`).then((r) => { prompt.value = r.prompt; }).catch(errToast);
+  const make = h('button', { class: 'btn good' }, '🎨 ساخت تصویر با AI');
+  make.onclick = async () => {
+    make.disabled = true; clear(out).append(h('div', { class: 'row' }, h('span', { class: 'spin' }), 'در حال ساخت تصویر…'));
+    try {
+      const { b64 } = await api('POST', '/api/ai/image', { prompt: prompt.value });
+      const blob = new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))]);
+      const alt = h('input', { type: 'text', placeholder: 'توضیح عکس' });
+      clear(out).append(h('img', { src: `data:image/png;base64,${b64}`, alt: '', style: 'max-width:100%;border-radius:12px' }), alt,
+        h('div', { class: 'actions' }, h('button', { class: 'btn primary', onClick: async () => { try { const r = await api('POST', `/api/item/guides/${code}/cover?alt=${encodeURIComponent(alt.value)}`, undefined, { raw: blob }); saved(r); await reload(); } catch (e) { errToast(e); } } }, 'گذاشتن به‌عنوان تصویر شاخص')));
+    } catch (e) { clear(out); errToast(e); } finally { make.disabled = false; }
+  };
+  body.append(h('div', { class: 'card col' }, h('h3', {}, 'ساخت تصویر با هوش مصنوعی'), h('p', { class: 'hint' }, 'دستور از عنوان، متن و رنگ دسته ساخته شده و قابل ویرایش است. کلید را در «تنظیمات» بگذارید، یا دستور را کپی کنید و تصویر ساخته‌شده را بالا بارگذاری کنید.'), prompt,
+    h('div', { class: 'actions' }, make, h('button', { class: 'btn', onClick: () => copy(prompt.value) }, '📋 کپی دستور')), out));
 }
 
 function text(d, { body, reload, saved, type, code }) {
@@ -372,7 +411,7 @@ function faq(d, { body, reload, saved, type, code }) {
   const add = (x = {}) => { const q = h('input', { type: 'text', value: x.q ?? '', placeholder: 'پرسش' }), a = h('textarea', { rows: 3, placeholder: 'پاسخ' }); a.value = x.a ?? '';
     const card = h('div', { class: 'card col faq' }, q, a, h('button', { class: 'btn sm danger', onClick: () => card.remove() }, 'حذف این پرسش')); list.append(card); };
   d.faq.forEach(add);
-  body.append(list, h('div', { class: 'row' }, h('button', { class: 'btn', onClick: () => add() }, '➕ پرسش تازه'),
+  body.append(h('div', { class: 'actions' }, h('button', { class: 'btn good', onClick: () => aiParts({ type, code, title: d.title, category: d.category, mode: 'faq', onResult: reload }) }, '✨ ساخت پرسش‌های متداول با AI')), list, h('div', { class: 'row' }, h('button', { class: 'btn', onClick: () => add() }, '➕ پرسش تازه'),
     h('button', { class: 'btn primary', onClick: async () => { try { const r = await api('PUT', `/api/item/${type}/${code}/faq`, { faq: [...list.children].map((c) => ({ q: c.querySelector('input').value, a: c.querySelector('textarea').value })) }); saved(r); await reload(); } catch (e) { errToast(e); } } }, 'ذخیره‌ی پرسش‌ها')));
 }
 

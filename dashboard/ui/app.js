@@ -2,6 +2,7 @@ import { h, $, clear, api, setOnUnauth, toast, errToast, modal, qBadge, toneBadg
 import { itemView } from './item.js';
 import { captureView } from './capture.js';
 import { commandsView, shotsView } from './ops.js';
+import { toolsView } from './tools.js';
 import { icon } from './icons.js';
 import { newItemDialog, terminalButton } from './studio.js';
 import { sendView, logView, settingsView, helpView } from './admin.js';
@@ -75,8 +76,8 @@ export function changePasswordDialog() {
 }
 
 // ---------- قالب اصلی ----------
-const NAV = [['home', 'امروز', '🏠'], ['items', 'محتوا', '📄'], ['commands', 'کارها', '▶️'], ['shots', 'عکس خودکار', '📸'], ['send', 'ارسال', '☁️'], ['log', 'کارهای من', '🕘'], ['settings', 'تنظیمات', '⚙️'], ['help', 'راهنما', '❓']];
-const SEC = ['shots', 'log', 'settings', 'help'];
+const NAV = [['home', 'امروز', '🏠'], ['items', 'محتوا', '📄'], ['tools', 'ابزارها', '🧰'], ['commands', 'کارها', '▶️'], ['shots', 'عکس خودکار', '📸'], ['send', 'ارسال', '☁️'], ['log', 'کارهای من', '🕘'], ['settings', 'تنظیمات', '⚙️'], ['help', 'راهنما', '❓']];
+const SEC = ['tools', 'shots', 'log', 'settings', 'help'];
 const view = h('main', { class: 'main', id: 'view', tabindex: '-1' });
 let navEl;
 
@@ -115,6 +116,7 @@ export async function route() {
     else if (r === 'items') itemsView(ctx);
     else if (r === 'item') await itemView(ctx);
     else if (r === 'capture') await captureView(ctx);
+    else if (r === 'tools') await toolsView(ctx);
     else if (r === 'commands') await commandsView(ctx);
     else if (r === 'shots') await shotsView(ctx);
     else if (r === 'send') await sendView(ctx);

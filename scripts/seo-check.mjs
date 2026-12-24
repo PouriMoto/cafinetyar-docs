@@ -14,6 +14,7 @@ const titles = new Map(), descs = new Map();
 let problems = 0;
 const bad = (f, m) => { problems++; console.log(`❌ ${path.relative(dist, f)}: ${m}`); };
 for (const f of files) {
+  if (f.split(path.sep).includes('tool-apps')) continue; // فایل‌های خود ابزارها صفحه‌ی سایت نیستند
   if (f.endsWith('404.html')) continue;
   const $ = cheerio.load(fs.readFileSync(f, 'utf8'));
   const t = $('title').text().trim(), d = $('meta[name=description]').attr('content') || '';

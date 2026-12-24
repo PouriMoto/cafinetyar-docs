@@ -1,4 +1,5 @@
 ---
+import { hrefOn } from '../features';
 import '../styles/global.css';
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.webp';
@@ -66,7 +67,7 @@ const org: Record<string, unknown> = { '@context': 'https://schema.org', '@type'
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href={url('/')}><Image src={logo} alt={site.name} width={88} height={80} /><span>{site.name}</span></a>
-      <nav class="top-nav" aria-label="منوی اصلی">{site.nav.map((i) => <a href={url(i.href)} class={isActive(i.href) ? 'active' : ''}><Icon name={i.icon} />{i.label}</a>)}</nav>
+      <nav class="top-nav" aria-label="منوی اصلی">{site.nav.filter((i) => hrefOn(i.href)).map((i) => <a href={url(i.href)} class={isActive(i.href) ? 'active' : ''}><Icon name={i.icon} />{i.label}</a>)}</nav>
       <div class="hdr-actions"><a class="btn hdr-call" href={`tel:+98${site.contact.phone.slice(1)}`}><Icon name="phone" />{site.contact.phoneDisplay}</a><ThemeToggle /></div>
     </div>
   </header>

@@ -2,8 +2,8 @@
 // سه راه دریافت خدمت (زیر کارت‌های خدمات صفحه اول)
 import Icon from './Icon.astro';
 import SocialIcon from './SocialIcon.astro';
-import { url, service, enabledMessengers, waHref, peyk, routeLinks, addressMapHref } from '../utils';
-const tg = enabledMessengers.find((m) => m.id === 'telegram');
+import { url, service, enabledMessengers, peyk, routeLinks, addressMapHref } from '../utils';
+const chats = ['bale', 'rubika'].map((id) => enabledMessengers.find((m) => m.id === id)).filter(Boolean);
 ---
 <section class="block ways-home" aria-labelledby="ways-h">
   <div class="sec-head"><h2 id="ways-h">سه راه برای انجام کارتان</h2></div>
@@ -19,8 +19,7 @@ const tg = enabledMessengers.find((m) => m.id === 'telegram');
       <h3>آنلاین به ما بسپارید</h3>
       <p>{service.remoteLine}. مدارک را بفرستید، کار را ما انجام می‌دهیم.</p>
       <div class="cta-row">
-        <a class="btn wa" href={waHref('سلام، می‌خواهم کارم را آنلاین به شما بسپارم.')} target="_blank" rel="noopener"><SocialIcon id="whatsapp" />واتساپ</a>
-        {tg && <a class="btn tg" href={tg.url} target="_blank" rel="noopener"><SocialIcon id="telegram" />تلگرام</a>}
+        {chats.map((m) => <a class="btn" href={m.url} target="_blank" rel="noopener"><SocialIcon id={m.id} />{m.label}</a>)}
       </div>
     </article>
     <article class="way3 tone tone-amber">

@@ -29,7 +29,8 @@
     "public/attachments",
     "PROJECT.md",
     "CHANGELOG.md",
-    "package.json"
+    "package.json",
+    "public/tool-apps"
   ],
   "send": {
     "defaultRepo": "pourimoto/cafinetyar-docs",
@@ -45,7 +46,8 @@
       "PROJECT.md",
       "CHANGELOG.md",
       "README.md",
-      "package.json"
+      "package.json",
+      "public/tool-apps"
     ],
     "exclude": [
       "node_modules",
@@ -194,6 +196,36 @@
       "risk": "file",
       "advanced": true,
       "what": "فایل docs/COMMANDS.md را دوباره می‌سازد."
+    },
+    "tools:on": {
+      "label": "فعال کردن ابزارها",
+      "risk": "file",
+      "what": "بخش ابزارها در سایت فعال می‌شود. بعد از آن سایت را دوباره بسازید."
+    },
+    "tools:off": {
+      "label": "غیرفعال کردن ابزارها",
+      "risk": "file",
+      "what": "بخش ابزارها در سایت غیرفعال می‌شود. بعد از آن سایت را دوباره بسازید."
+    },
+    "laws:on": {
+      "label": "فعال کردن قوانین",
+      "risk": "file",
+      "what": "بخش قوانین در سایت فعال می‌شود. بعد از آن سایت را دوباره بسازید."
+    },
+    "laws:off": {
+      "label": "غیرفعال کردن قوانین",
+      "risk": "file",
+      "what": "بخش قوانین در سایت غیرفعال می‌شود. بعد از آن سایت را دوباره بسازید."
+    },
+    "articles:on": {
+      "label": "فعال کردن مقاله‌ها",
+      "risk": "file",
+      "what": "بخش مقاله‌ها در سایت فعال می‌شود. بعد از آن سایت را دوباره بسازید."
+    },
+    "articles:off": {
+      "label": "غیرفعال کردن مقاله‌ها",
+      "risk": "file",
+      "what": "بخش مقاله‌ها در سایت غیرفعال می‌شود. بعد از آن سایت را دوباره بسازید."
     }
   },
   "hiddenScripts": [

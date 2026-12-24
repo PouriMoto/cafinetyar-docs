@@ -22,3 +22,10 @@ Thumbs.db
 
 # گزارش تولیدشده‌ی npm run review -- --md
 docs/review-report.md
+
+# داشبورد فقط روی کامپیوتر خود شما می‌ماند
+/dashboard/
+/Start-Dashboard.bat
+/start-dashboard.command
+/docs/DASHBOARD-GUIDE.md
+/docs/DASHBOARD-TEST-CHECKLIST.md

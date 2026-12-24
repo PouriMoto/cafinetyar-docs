@@ -135,7 +135,7 @@ export function listAttachments(code) {
   const m = readJson(path.join(ROOT, attDirRel(code), 'manifest.json'), { items: [] });
   return m.items.map((x) => ({ ...x, url: `/api/file?p=${encodeURIComponent(`${attDirRel(code)}/${x.file}`)}` }));
 }
-export function saveAttachment(code, { name, title, kind, downloadable }, buf) {
+export function saveAttachment(code, { name, title, kind, downloadable, description }, buf) {
   const ext = path.extname(name).toLowerCase();
   if (!ATT_EXT.includes(ext)) throw httpError(415, `فقط این فرمت‌ها پذیرفته می‌شود: ${ATT_EXT.join(' ')}`);
   if (buf.length > 20 * 1024 * 1024) throw httpError(413, 'حجم فایل بیش از ۲۰ مگابایت است');
@@ -143,9 +143,21 @@ export function saveAttachment(code, { name, title, kind, downloadable }, buf) {
   const file = safeName(path.basename(name, ext)) + ext;
   const manifestRel = `${attDirRel(code)}/manifest.json`;
   const m = readJson(path.join(ROOT, manifestRel), { schema: 1, items: [] });
-  const entry = { file, title: String(title || path.basename(name, ext)).slice(0, 120), kind: ATT_KINDS[kind] ? kind : 'other', downloadable: downloadable !== false, size: buf.length, added: nowIso() };
+  const entry = { file, title: String(title || path.basename(name, ext)).slice(0, 120), kind: ATT_KINDS[kind] ? kind : 'other', downloadable: downloadable !== false, size: buf.length, added: nowIso(), description: String(description ?? '').trim().slice(0, 400) };
   m.items = m.items.filter((x) => x.file !== file).concat(entry);
   return { files: [`${attDirRel(code)}/${file}`, manifestRel], commit: () => { saveFile(`${attDirRel(code)}/${file}`, buf); writeJson(path.join(ROOT, manifestRel), m); return entry; } };
+}
+export function updateAttachment(code, file, { title, description, downloadable }) {
+  const manifestRel = `${attDirRel(code)}/manifest.json`;
+  const m = readJson(path.join(ROOT, manifestRel), { schema: 1, items: [] });
+  const x = m.items.find((i) => i.file === file);
+  if (!x) throw httpError(404, 'پیوست پیدا نشد');
+  return { files: [manifestRel], commit: () => {
+    if (String(title ?? '').trim()) x.title = String(title).trim().slice(0, 120);
+    if (description !== undefined) x.description = String(description).trim().slice(0, 400);
+    if (downloadable !== undefined) x.downloadable = !!downloadable;
+    writeJson(path.join(ROOT, manifestRel), m);
+  } };
 }
 export function removeAttachment(code, file) {
   const manifestRel = `${attDirRel(code)}/manifest.json`;

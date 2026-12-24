@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { tools } from '../../tools';
+import { url, isPublished } from '../../utils';
+export const getStaticPaths = () => tools.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+const { t } = Astro.props;
+const href: string = t.url || url(t.file);
+const embed = t.embed !== false;
+const guides = (await getCollection('guides', (g) => isPublished(g))).filter((g) => (t.guides ? t.guides.includes(g.data.code) : g.data.priority === 'A')).slice(0, 4);
+const others = tools.filter((x) => x.slug !== t.slug).slice(0, 4);
+---
+<Base title={t.title} description={t.summary}>
+  <div class="wrap guide">
+  <div class={`tone tone-${t.tone ?? 'amber'}`}>
+    <h1>{t.title}</h1>
+    <p>{t.summary}</p>
+    <section class="box">
+      <p class="box-title"><Icon name={t.icon ?? 'tool'} />ابزار</p>
+      {embed && <iframe class="tool-frame" src={href} title={t.title} loading="lazy" allow="clipboard-write" sandbox={t.url ? 'allow-scripts allow-same-origin allow-forms allow-popups allow-downloads' : undefined}></iframe>}
+      <p>{embed ? 'اگر ابزار نمایش داده نشد یا خطا داد، آن را جداگانه باز کنید.' : 'این سایت اجازه‌ی نمایش داخل صفحه‌ی دیگر را نمی‌دهد.'}</p>
+      <a class="box-btn" href={href} target="_blank" rel="noopener">{t.url ? 'رفتن به سایت اصلی' : 'باز کردن تمام‌صفحه'}<Icon name="external-link" /></a>
+    </section>
+    <div class="box prose"><t.Content /></div>
+  </div>
+  {guides.length > 0 && <><h2>راهنماهای پیشنهادی</h2><div class="tool-grid">{guides.map((g) => (<a class="svc tone tone-blue" href={url(`/guides/${g.id}/`)}><span class="svc-body"><b>{g.data.title}</b></span></a>))}</div></>}
+  {others.length > 0 && <><h2>ابزارهای دیگر</h2><div class="tool-grid">{others.map((x) => (<a class={`svc tone tone-${x.tone ?? 'amber'}`} href={url(`/tools/${x.slug}/`)}><span class="svc-body"><b>{x.title}</b></span></a>))}</div></>}
+  </div>
+</Base>

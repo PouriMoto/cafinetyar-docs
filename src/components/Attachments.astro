@@ -2,8 +2,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { url } from '../utils';
-const { code } = Astro.props;
+import Icon from './Icon.astro';
+const { code, tone = 'blue' } = Astro.props;
+const KIND: Record<string, string> = { checklist: 'چک‌لیست', pledge: 'تعهدنامه', form: 'فرم', other: 'فایل' };
 let items: any[] = [];
 try { items = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/attachments', code, 'manifest.json'), 'utf8')).items.filter((x: any) => x.downloadable); } catch {}
+const size = (n: number) => (n ? (n < 1048576 ? `${Math.max(1, Math.round(n / 1024)).toLocaleString('fa-IR')} کیلوبایت` : `${(n / 1048576).toLocaleString('fa-IR', { maximumFractionDigits: 1 })} مگابایت`) : '');
 ---
-{items.length > 0 && (<section><h2>فایل‌های قابل دانلود</h2><ul>{items.map((x) => <li><a href={url(`/attachments/${code}/${encodeURIComponent(x.file)}`)} download>{x.title}</a></li>)}</ul></section>)}
+{items.length > 0 && (
+  <section class={`box attach-box tone tone-${tone}`}>
+    <p class="box-title"><Icon name="paperclip" />فایل‌های قابل دانلود</p>
+    <ul>{items.map((x) => (
+      <li class="att">
+        <div class="att-main">
+          <b>{x.title}</b>
+          {x.description && <p>{x.description}</p>}
+          <small>{KIND[x.kind] ?? 'فایل'} · <bdi dir="ltr">{x.file.split('.').pop()?.toUpperCase()}</bdi>{size(x.size) && ` · ${size(x.size)}`}</small>
+        </div>
+        <a class="att-dl" href={url(`/attachments/${code}/${encodeURIComponent(x.file)}`)} download aria-label={`دانلود ${x.title}`}><Icon name="download" /><span>دانلود</span></a>
+      </li>
+    ))}</ul>
+  </section>
+)}

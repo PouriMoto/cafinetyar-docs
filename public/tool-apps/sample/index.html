@@ -1,0 +1,4 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:Tahoma,sans-serif;margin:12px}textarea{width:100%;height:180px;box-sizing:border-box;padding:10px;font:inherit}</style>
+<textarea id="t" aria-label="متن" placeholder="متن را اینجا بچسبانید"></textarea><p id="o"></p>
+<script>const f=()=>{const v=t.value;o.textContent=`کلمه: ${v.trim()?v.trim().split(/\s+/).length:0} · نویسه: ${[...v].length}`};t.oninput=f;f()</script>

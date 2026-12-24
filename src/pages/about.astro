@@ -2,10 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
-import { enabledMessengers, loc, service, routeLinks, telHref } from '../utils';
+import { url, enabledMessengers, loc, service, routeLinks, telHref } from '../utils';
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: `درباره ${site.name}`, inLanguage: 'fa', description: site.description }];
 ---
 <Base title="درباره ما و تماس" description={`کافی نت یار کارهای اینترنتی شما را آنلاین برای همه شهرها و حضوری در ${service.inPersonCity} انجام می‌دهد. راه‌های تماس، آدرس و مسیریابی.`} jsonLd={jsonLd}>
+  <img class="brand-photo" src={url('/images/brand/family.webp')} alt="خانواده‌ی کافی‌نت‌یار" width="720" loading="lazy" />
   <div class="wrap section prose">
     <h1>درباره کافی نت یار</h1>
     <p>{site.description}</p>

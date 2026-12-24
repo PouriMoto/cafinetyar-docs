@@ -1,4 +1,5 @@
 ---
+import ToolsBox from '../../components/ToolsBox.astro';
 import { toIsoDate } from '../../lib-date.mjs';
 import { Image } from 'astro:assets';
 import GuideVideo from '../../components/GuideVideo.astro';
@@ -55,6 +56,7 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
       <aside class="glossary-box card"><h2><Icon name="book-2" />واژه‌نامه ساده</h2>
         <dl>{d.glossary.map((g) => <><dt>{g.term}</dt><dd>{g.meaning}</dd></>)}</dl></aside>
     )}
+    <ToolsBox code={d.code} category={d.topic} picked={d.tools} />
     <GuideFaq items={d.faq} />
     {guides.length > 0 && (
       <section class="related"><h2>می‌خواهید خودِ کار را انجام دهید؟</h2>

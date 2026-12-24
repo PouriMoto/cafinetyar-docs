@@ -1,7 +1,7 @@
 {
   "name": "cafinetyar",
   "type": "module",
-  "version": "0.33.1",
+  "version": "0.35.1",
   "private": true,
   "scripts": {
     "dev": "astro dev",
@@ -30,7 +30,13 @@
     "dashboard": "node dashboard/core/server.mjs",
     "dashboard:setup": "node dashboard/core/setup.mjs",
     "dashboard:test": "node --test dashboard/test/e2e.test.mjs",
-    "postinstall": "node -e \"if(require('fs').existsSync('dashboard/core/setup.mjs'))require('child_process').execSync('node dashboard/core/setup.mjs --quiet',{stdio:'inherit'})\""
+    "postinstall": "node -e \"if(require('fs').existsSync('dashboard/core/setup.mjs'))require('child_process').execSync('node dashboard/core/setup.mjs --quiet',{stdio:'inherit'})\"",
+    "tools:on": "node scripts/features.mjs on tools",
+    "tools:off": "node scripts/features.mjs off tools",
+    "laws:on": "node scripts/features.mjs on laws",
+    "laws:off": "node scripts/features.mjs off laws",
+    "articles:on": "node scripts/features.mjs on articles",
+    "articles:off": "node scripts/features.mjs off articles"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

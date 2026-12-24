@@ -164,8 +164,10 @@ if (cmd === 'validate') {
   for (const g of gs) {
     const raw = fs.readFileSync(g.f, 'utf8'); const p = parse(raw); if (!p) continue;
     const hasQA = !!p.fm.quickAnswer;
-    const faqN = (raw.match(/^\s+- q:/gm) || []).length;
-    const opN = (p.body.match(OP) || []).length;
+    let faqN = (raw.match(/^\s+- q:/gm) || []).length;
+    const inline = raw.match(/^faq:[ \t]*(\[.*\])[ \t\r]*$/m); // قالبی که داشبورد ذخیره می‌کند
+    if (inline) { try { faqN = JSON.parse(inline[1]).length; } catch { /* همان شمارش خطی */ } }
+    const opN = (p.body.replace(/کافی[\u200c ]?نت[\u200c ]?یار/g, '').match(OP) || []).length;
     const deliv = p.fm.delivery || '';
     const links = new Set([...(p.body.matchAll(/\]\(\.\.\/([A-Z]{2,5}-\d{3})\)/g))].map((m) => m[1]));
     const rel = (raw.match(/^related:\s*\[(.*?)\]/m)?.[1] || '').split(',').map((x) => x.trim().replace(/["']/g, '')).filter(Boolean);

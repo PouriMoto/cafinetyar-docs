@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import boy from '../../assets/characters/boy-saturday.webp';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { tools } from '../../tools';
+import { url } from '../../utils';
+const sections = [...new Set(tools.map((t) => t.section ?? 'سایر'))];
+---
+<Base title="ابزارهای آنلاین" description="ابزارهای کمکی کافی‌نت‌یار برای انجام ساده‌تر کارهای روزمره.">
+  <div class="wrap">
+  <header class="box tools-hero tone tone-amber">
+    <div><h1>ابزارهای آنلاین</h1><p>کارهای کوچک و روزمره را رایگان و سریع، همین‌جا انجام دهید.</p></div>
+    <Image src={boy} alt="همکار کافی‌نت‌یار" widths={[180, 360]} sizes="180px" />
+  </header>
+  {sections.map((s) => (
+    <section>
+      <h2>{s}</h2>
+      <div class="cat-grid tools-cards">{tools.filter((t) => (t.section ?? 'سایر') === s).map((t) => (
+        <a class={`cat-card tone tone-${t.tone ?? 'amber'}`} href={url(`/tools/${t.slug}/`)}>
+          <span class="ic"><Icon name={t.icon ?? 'tool'} /></span>
+          <b>{t.title}</b><small>{t.summary}</small>
+        </a>
+      ))}</div>
+    </section>
+  ))}
+  </div>
+</Base>

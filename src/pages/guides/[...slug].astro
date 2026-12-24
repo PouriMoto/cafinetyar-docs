@@ -14,6 +14,7 @@ import GuideFaq from '../../components/GuideFaq.astro';
 import HelpCta from '../../components/HelpCta.astro';
 import RelatedMore from '../../components/RelatedMore.astro';
 import GuideAbout from '../../components/GuideAbout.astro';
+import ToolsBox from '../../components/ToolsBox.astro';
 import LawsBox from '../../components/LawsBox.astro';
 import Icon from '../../components/Icon.astro';
 import site from '../../data/site.json';
@@ -27,6 +28,9 @@ const { Content } = await render(entry);
 const d = entry.data;
 const allGuides = await getCollection('guides', (g) => isPublished(g));
 const related = d.related.map((c) => allGuides.find((g) => g.data.code === c)).filter(Boolean);
+const toHref = (v?: string) => { const s = (v ?? '').trim(); return /^https?:\/\//i.test(s) ? s : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s) ? `https://${s}` : ''; };
+const officialHref = toHref(d.official) || toHref(d.portal);
+const portalName = d.portal && !['General', 'عمومی'].includes(d.portal) && !toHref(d.portal) ? d.portal : '';
 const cat = cats.find((c) => c.slug === d.category);
 const gIcon = guideIcon(d.title, cat?.ti ?? 'file-text');
 const jsonLd = [
@@ -51,8 +55,6 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
     <h1>{d.title}</h1>
     <div class="meta">
       <span class="chip">کد: {d.code}</span>
-      {d.portal && !['General', 'عمومی'].includes(d.portal) && <span class="chip">سامانه: {d.portal}</span>}
-      {d.official && <a class="chip" href={/^https?:/.test(d.official) ? d.official : `https://${d.official}`} target="_blank" rel="noopener" dir="ltr">{d.official.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗</a>}
       {d.difficulty && <span class="chip">سختی: {d.difficulty}</span>}
       {d.timeNeeded && <span class="chip">زمان: {d.timeNeeded}</span>}
       <span class="chip delivery">{DELIVERY[d.delivery].badge}</span>
@@ -62,12 +64,25 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
     {d.quickAnswer && (
       <div class="quick-answer" role="note"><b><Icon name="bolt" />پاسخ کوتاه</b><p>{d.quickAnswer}</p></div>
     )}
+    {(officialHref || portalName) && (
+      <section class={`box portal-box tone tone-${cat?.tone ?? 'blue'}`}>
+        <span class="box-ic"><Icon name="world" /></span>
+        <div class="box-main">
+          <p class="box-title">سامانه‌ی انجام کار</p>
+          {portalName && <p class="box-sub">{portalName}</p>}
+          {officialHref && <bdi class="box-url" dir="ltr">{officialHref.replace(/^https?:\/\//i, '').replace(/\/$/, '')}</bdi>}
+        </div>
+        {officialHref && <a class="box-btn" href={officialHref} target="_blank" rel="noopener">ورود به سامانه<Icon name="external-link" /></a>}
+      </section>
+    )}
     <div class="cta-row" style="margin:0 0 14px"><ShareCard title={d.title.split('؛')[0]} description={(d.quickAnswer ?? d.description ?? '').slice(0, 150)} pageUrl={new URL(url(`/guides/${entry.id}/`), Astro.site).href} category={cat?.title} code={d.code} cover={d.cover?.src} icon={gIcon} hue={cat?.tone ?? 'blue'} delivery={d.delivery} /></div>
     {showQualityBadges && d.quality === 'draft' && (
       <aside class="callout callout-warning" role="note"><p class="callout-title">🔴 این راهنما هنوز بازبینی نشده</p><p>پیش از انجام کار، مراحل را با سامانه یا منبع رسمی تطبیق دهید. اگر مطمئن نیستید، به ما پیام بدهید.</p></aside>
     )}
-    {d.video ? <GuideVideo video={d.video} /> : <GuideCover cover={d.cover} alt={d.coverAlt ?? d.title} title={d.title} catTitle={cat?.title} code={d.code} icon={gIcon} tone={cat?.tone ?? 'blue'} />}
+    {d.video ? <GuideVideo video={d.video} tone={cat?.tone ?? 'blue'} /> : <GuideCover cover={d.cover} alt={d.coverAlt ?? d.title} title={d.title} catTitle={cat?.title} code={d.code} icon={gIcon} tone={cat?.tone ?? 'blue'} />}
     <div class="prose"><Content /></div>
+    <Attachments code={d.code} tone={cat?.tone ?? 'blue'} />
+    <ToolsBox code={d.code} category={d.category} picked={d.tools} tone={cat?.tone ?? 'blue'} />
     <LawsBox code={d.code} laws={d.laws} />
     <GuideAbout code={d.code} title={d.title} category={d.category} portal={d.portal} timeNeeded={d.timeNeeded} delivery={d.delivery} />
     <GuideFaq items={d.faq} />
@@ -78,7 +93,6 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
       </section>
     )}
     <RelatedMore code={d.code} category={d.category} skip={d.related} />
-    <Attachments code={d.code} />
   </article>
   <script>
     // نمودارهای Mermaid فقط وقتی لازم باشد بارگذاری می‌شوند

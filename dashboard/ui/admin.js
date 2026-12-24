@@ -113,6 +113,7 @@ export async function settingsView({ view }) {
       h('p', { class: 'hint' }, 'هر نفر توکن خودش را می‌سازد تا تغییرها به نام خودش ثبت شود. ساخت توکن: صفحه‌ی «راهنما».'),
       h('div', { class: 'row' }, h('button', { class: 'btn', onClick: async () => { await save(); try { const r = await api('POST', '/api/github/check'); toast(`اتصال درست است ✓ ${r.login} ← ${r.repo} (${r.canPush ? 'اجازه‌ی نوشتن دارد' : 'فقط خواندن'})`, { kind: r.canPush ? 'okk' : 'err', seconds: 8 }); } catch (e) { errToast(e); } } }, 'آزمایش اتصال'),
         s.githubTokenSet ? h('button', { class: 'btn danger', onClick: async () => { await api('PUT', '/api/settings', { clearGithubToken: true }); toast('توکن پاک شد', { seconds: 3 }); location.reload(); } }, 'پاک کردن توکن') : null)),
+    imageCard(),
     h('div', { class: 'card col' }, h('h2', { style: 'margin-top:0' }, '✨ هوش مصنوعی'),
       h('label', {}, 'روش'), a.provider, h('label', {}, 'نام مدل'), a.model, h('label', {}, 'آدرس سرویس (اختیاری برای Anthropic)'), a.baseUrl,
       h('label', {}, 'کلید API (فقط روی همین کامپیوتر؛ به مرورگر برنمی‌گردد)'), a.key,
@@ -148,4 +149,13 @@ export function helpView({ view }) {
       p('اگر همکار هستید: مالک مخزن باید شما را از Settings ← Collaborators دعوت کند و شما دعوت را بپذیرید. شرح کامل: docs/GITHUB-SEND-GUIDE.md')),
     sec('باز کردن از موبایل', p('در «تنظیمات» گزینه‌ی موبایل را روشن کنید و آدرس نشان‌داده‌شده را در مرورگر موبایل (در همان Wi-Fi) بزنید. کامپیوتر باید روشن بماند. برای بیرون از خانه برنامه‌ی Tailscale را روی کامپیوتر و موبایل نصب کنید و با آدرس آن باز کنید.')),
     sec('واژه‌نامه', ['اطلاعات صفحه = بخش بالای هر فایل (عنوان، پاسخ کوتاه…)', 'پیش‌نویس 🔴 = هنوز تأیید نشده', 'تأییدشده متنی 🟡 = متن با سامانه‌ی رسمی تطبیق داده شده', 'تأییدشده تصویری 🟢 = علاوه بر متن، عکس مرحله‌ها هم دارد', 'لحن اپراتوری = متن به‌جای کاربر، از زبان کارمند نوشته شده و باید بازنویسی شود', 'نسخه‌ی پشتیبان = رونوشتی که پیش از هر تغییر گرفته می‌شود'].map(p)));
+}
+
+function imageCard() {
+  const url = h('input', { type: 'url', dir: 'ltr' }), model = h('input', { type: 'text', dir: 'ltr' }), key = h('input', { type: 'password', dir: 'ltr', autocomplete: 'off' });
+  const state = h('p', { class: 'hint' });
+  const show = (r) => { url.value = r.url; model.value = r.model; key.value = ''; state.textContent = r.keySet ? '✅ کلید ثبت شده است' : 'کلیدی ثبت نشده است'; };
+  api('GET', '/api/image-settings').then(show).catch(errToast);
+  return h('div', { class: 'card col' }, h('h2', { style: 'margin-top:0' }, '🎨 ساخت تصویر (کلید خودتان)'), h('label', {}, 'آدرس سرویس (سازگار با OpenAI Images)'), url, h('label', {}, 'مدل'), model, h('label', {}, 'کلید API (خالی = بدون تغییر)'), key, state,
+    h('div', { class: 'actions' }, h('button', { class: 'btn primary', onClick: async () => { try { show(await api('POST', '/api/image-settings', { url: url.value, model: model.value, key: key.value })); toast('ذخیره شد ✓', { kind: 'okk', seconds: 3 }); } catch (e) { errToast(e); } } }, 'ذخیره')));
 }

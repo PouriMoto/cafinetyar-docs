@@ -1,4 +1,5 @@
 ---
+import ToolsBox from '../../components/ToolsBox.astro';
 import { toIsoDate } from '../../lib-date.mjs';
 import { Image } from 'astro:assets';
 import GuideVideo from '../../components/GuideVideo.astro';
@@ -45,6 +46,7 @@ if (d.faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQP
     </div>
     <div class="quick-answer" role="note"><b><Icon name="bolt" />پاسخ کوتاه</b><p>{d.quickAnswer}</p></div>
     <div class="prose"><Content /></div>
+    <ToolsBox code={d.code} category={undefined} picked={d.tools} />
     <GuideFaq items={d.faq} />
     {guides.length > 0 && (
       <section class="related"><h2>راهنماهای مرتبط</h2>

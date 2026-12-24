@@ -367,3 +367,43 @@ video.gv-box{object-fit:contain;background:#000}
 .show-go{display:inline-flex;align-items:center;gap:2px;color:var(--t-fg);font-weight:700} .show-go svg{width:16px;height:16px}
 .show-cat .sec-head h2{display:flex;align-items:center;gap:10px} .show-cat .sec-head h2 .ic{width:34px;height:34px;border-radius:11px}
 .about{margin:22px 0;padding:18px 20px} .about h2{font-size:1.12rem;margin:0 0 .4em} .about p{margin:.3em 0;line-height:2} .about-more{color:var(--muted);font-size:.92rem}
+
+/* باکس‌های راهنما (رنگ هر دسته از کلاس tone می‌آید) */
+.box{max-width:760px;margin:18px 0;padding:16px;border-radius:18px;border:1.5px solid var(--t-line);background:var(--t-bg)}
+.box svg{width:22px;height:22px;flex:none}
+.box-title{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:var(--font-head);font-weight:800;color:var(--t-fg)}
+.portal-box{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.box-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--t-ic);color:var(--t-fg)}
+.box-ic svg{width:28px;height:28px}
+.box-main{flex:1;min-width:160px}
+.box-main .box-title{margin:0}
+.box-sub{margin:0;font-weight:700}
+.box-url{display:block;text-align:right;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.box-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:12px;background:var(--t-fg);color:var(--surface)!important;text-decoration:none!important;font-weight:700}
+@media (max-width:520px){.box-btn{width:100%}}
+.guide-video .gv-title{color:var(--t-fg)}
+.gv-desc{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--t-line);border-inline-start:6px solid var(--t-fg);line-height:2}
+.gv-desc b{display:flex;align-items:center;gap:8px;color:var(--t-fg)}
+.gv-desc p{margin:6px 0 0;white-space:pre-line}
+.attach-box ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.att{display:flex;align-items:center;gap:14px;margin:0;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--t-line)}
+.att-main{flex:1;min-width:0}
+.att-main p{margin:4px 0;line-height:1.9;font-size:.94rem;white-space:pre-line}
+.att-main small{color:var(--muted)}
+.att-dl{flex:none;display:grid;justify-items:center;gap:2px;min-width:68px;padding:10px 8px;border-radius:12px;background:var(--t-ic);color:var(--t-fg)!important;text-decoration:none!important;font-size:.8rem;font-weight:700}
+.att-dl svg{width:26px;height:26px}
+.att-main b,.att-main small{display:block}
+.guide-video .gv-play{background:var(--t-fg);color:var(--surface)}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:20px}
+.tool-frame{width:100%;height:70vh;border:1px solid var(--t-line);border-radius:14px;background:#fff}
+
+/* 0.34: هم‌عرضی باکس‌ها با صفحه و صفحه‌ی ابزارها */
+.guide .box,.guide .guide-video{max-width:none;width:100%}
+.tools-hero{max-width:none;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tools-hero img{width:clamp(100px,28vw,180px);height:auto;flex:none}
+.tools-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.tool-frame{width:100%;min-height:420px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.tools-hero{flex-wrap:wrap;justify-content:center;text-align:center}.tools-hero img{width:min(100%,320px);border-radius:16px}
+
+/* تصویرهای کارت صفحه اول کامل دیده شوند */
+.door img{object-fit:contain}

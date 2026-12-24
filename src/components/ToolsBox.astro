@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import { tools } from '../tools';
+import { features } from '../features';
+import { url } from '../utils';
+const { code, category, picked = [], tone = 'amber' } = Astro.props;
+const list = features.tools ? tools.filter((t) => picked.includes(t.slug) || t.guides?.includes(code) || t.categories?.includes(category)) : [];
+---
+{list.length > 0 && (
+  <section class={`box attach-box tone tone-${tone}`}>
+    <p class="box-title"><Icon name="tool" />ابزارهای کمکی</p>
+    <ul>{list.map((t) => (
+      <li class="att">
+        <div class="att-main"><b>{t.title}</b><p>{t.summary}</p></div>
+        <a class="att-dl" href={url(`/tools/${t.slug}/`)}><Icon name={t.icon ?? 'tool'} /><span>باز کردن</span></a>
+      </li>
+    ))}</ul>
+  </section>
+)}
